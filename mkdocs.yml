@@ -1,0 +1,65 @@
+site_name: JAXspec
+site_description: Adjoint multiple-scattering photoelectron diffraction and structural inversion in JAX
+site_url: https://medmo13.github.io/JAXspec/
+repo_url: https://github.com/medmo13/JAXspec
+repo_name: medmo13/JAXspec
+edit_uri: edit/main/docs/
+
+exclude_docs: |
+  ARTICLE_COMPANION.md
+  STATE.md
+  DECISIONS.md
+  RESULTS.md
+  WORK_QUEUE.md
+  archive/
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
+  - tables
+  - toc:
+      permalink: true
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - Quickstart: quickstart.md
+  - Physics & Formalism: physics.md
+  - Solvers & GPU: solvers.md
+  - API Reference: api.md
+  - Verification: verification.md

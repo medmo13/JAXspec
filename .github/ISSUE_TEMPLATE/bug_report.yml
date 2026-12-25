@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a numerical issue, API error, or documentation problem in JAXspec.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Concise description of the observed issue and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Paste a self-contained script or notebook cell reproducing the issue.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Output of `python -c "from jaxspec import check_env; check_env()"` (JAX version, OS, CPU/GPU).
+      render: text
+    validations:
+      required: true
