@@ -6,6 +6,14 @@
 
 **JAXspec** is an open-source Python/JAX framework for forward simulation, pre-experiment statistical design, and gradient-based three-dimensional structural inversion in angle-scanned photoelectron diffraction (PED/XPD) and energy-scanned photoelectron diffraction (PhD).
 
+<p align="center">
+  <img src="assets/jaxspec_smiley_wink.gif" alt="Inverse-designed 3D Cu cluster morphing from frown to smile to wink in full multiple-scattering PED" width="90%"/>
+</p>
+
+<p align="center">
+  <em>Inverse-designed 3D Cu cluster sculpted by exact reverse-mode multiple-scattering gradients: the hemispherical Cu 1s photoelectron diffraction pattern morphs continuously from frown to smile to wink as the atomic coordinates move.</em>
+</p>
+
 ## Visual Overview: Forward & Reverse Workflow
 
 ![Forward stereogram, adjoint sensitivity, and reverse-mode structural inversion](assets/example_forward_inverse.png)
