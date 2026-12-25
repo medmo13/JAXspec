@@ -32,10 +32,12 @@ jax.config.update("jax_enable_x64", True)
 
 def main():
     t0 = time.perf_counter()
-    slab = fcc100("Cu", size=(3, 3, 3), a=3.615, vacuum=8.0)
+    slab = fcc100("Cu", size=(5, 5, 5), a=3.615, vacuum=8.0)
     z_vals = np.unique(np.round(slab.get_positions()[:, 2], 4))
-    i_em = int(np.where(np.isclose(slab.get_positions()[:, 2], z_vals[-2], atol=0.05))[0][4])
-    clu = from_ase(slab, emitter=i_em, radius=3.7)
+    layer2 = np.where(np.isclose(slab.get_positions()[:, 2], z_vals[-2], atol=0.05))[0]
+    mid_xy = slab.get_positions()[layer2, :2].mean(axis=0)
+    i_em = int(layer2[np.argmin(np.linalg.norm(slab.get_positions()[layer2, :2] - mid_xy, axis=1))])
+    clu = from_ase(slab, emitter=i_em, radius=4.8, shape="hemisphere")
     pos0 = clu["pos"]
     top_mask = (pos0[:, 2] > 0.5).astype(np.float64)
 

@@ -1,4 +1,4 @@
-"""Sprint 1 unit tests: 6-module layout, check_env, from_ase, R_(li±1), geometry, UQ, I/O."""
+"""Core package unit tests: 6-module layout, check_env, from_ase, R_(li±1), geometry, UQ, I/O."""
 
 import tempfile
 import unittest
@@ -35,14 +35,40 @@ class TestSprint1Freeze(unittest.TestCase):
             self.assertIn(key, info)
 
     def test_03_from_ase(self):
+        from ase.build import fcc100
+
+        # Bulk sphere mode
         atoms = bulk("Cu", "fcc", a=3.6149, cubic=True).repeat((3, 3, 3))
-        cl = from_ase(atoms, emitter=13, radius=3.0)
+        cl = from_ase(atoms, emitter=13, radius=3.0, shape="sphere")
         self.assertEqual(cl["pos"].shape[1], 3)
         self.assertTrue(np.allclose(cl["pos"][0], 0.0))
         self.assertGreater(len(cl["pos"]), 1)
-        setup = from_ase(atoms, emitter=13, radius=3.0, lmax=3, return_setup=True)
+        setup = from_ase(atoms, emitter=13, radius=3.0, shape="sphere", lmax=3, return_setup=True)
         self.assertEqual(len(setup.pos), len(cl["pos"]))
         self.assertEqual(setup.lmax.shape, (len(cl["pos"]),))
+
+        # Default flat-top surface hemisphere mode
+        slab = fcc100("Cu", size=(7, 7, 6), a=3.615, vacuum=8.0)
+        z_vals = np.unique(np.round(slab.get_positions()[:, 2], 4))
+        layer2 = np.where(np.isclose(slab.get_positions()[:, 2], z_vals[-2], atol=0.05))[0]
+        mid_xy = slab.get_positions()[layer2, :2].mean(axis=0)
+        i_em = int(layer2[np.argmin(np.linalg.norm(slab.get_positions()[layer2, :2] - mid_xy, axis=1))])
+        hemi = from_ase(slab, emitter=i_em, radius=5.6)
+        pos = hemi["pos"]
+        z_top = hemi["z_top"]
+        self.assertTrue(np.allclose(pos[0], 0.0))
+        self.assertLessEqual(float(np.max(pos[:, 2])), z_top + 1e-9)
+        top_mask = np.isclose(pos[:, 2], z_top, atol=0.05)
+        bot_mask = np.isclose(pos[:, 2], float(np.min(pos[:, 2])), atol=0.05)
+        # Flat top surface plane must be strictly wider and hold more atoms than bottom bowl cap
+        self.assertGreater(int(top_mask.sum()), int(bot_mask.sum()))
+        self.assertGreater(
+            float(np.max(np.linalg.norm(pos[top_mask, :2], axis=1))),
+            float(np.max(np.linalg.norm(pos[bot_mask, :2], axis=1))),
+        )
+        # All atoms lie inside the hemisphere centered on (0, 0, z_top)
+        rad_from_surf = np.linalg.norm(pos - np.array([0.0, 0.0, z_top]), axis=1)
+        self.assertLessEqual(float(np.max(rad_from_surf)), 5.6 + 1e-8)
 
     def test_04_radial_dipole_integral_analytic(self):
         k = 2.0

@@ -150,8 +150,13 @@ from jaxspec.physics.phases import tl_from_delta
 
 jax.config.update("jax_enable_x64", True)
 
-slab = fcc100("Cu", size=(3, 3, 3), vacuum=8.0)
-clu = from_ase(slab, emitter=13, radius=3.7)
+slab = fcc100("Cu", size=(7, 7, 6), a=3.615, vacuum=8.0)
+z_vals = np.unique(np.round(slab.get_positions()[:, 2], 4))
+layer2 = np.where(np.isclose(slab.get_positions()[:, 2], z_vals[-2], atol=0.05))[0]
+mid_xy = slab.get_positions()[layer2, :2].mean(axis=0)
+i_em = int(layer2[np.argmin(np.linalg.norm(slab.get_positions()[layer2, :2] - mid_xy, axis=1))])
+# Flat-top surface hemisphere (z <= z_surf, ||r - (x_e, y_e, z_surf)|| <= 5.6 A; 42 atoms)
+clu = from_ase(slab, emitter=i_em, radius=5.6, shape="hemisphere")
 t_cu = tl_from_delta([0.45, -0.82, 0.55, 0.18])
 dirs, pols = theta_scan_eps_sets(np.linspace(0.0, 60.0, 21), phi_deg=0.0, th_light_deg=-55.0)
 

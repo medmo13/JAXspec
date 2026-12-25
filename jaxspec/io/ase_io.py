@@ -8,6 +8,8 @@ def from_ase(
     atoms,
     emitter: int = 0,
     radius: float = 6.0,
+    shape: str = "hemisphere",
+    z_surf: float | None = None,
     z_min: float | None = None,
     z_max: float | None = None,
     lmax: int = 6,
@@ -25,7 +27,17 @@ def from_ase(
     rad_convention: str = "phagen",
     return_setup: bool = False,
 ):
-    """Extract a spherical cluster centered on ``atoms[emitter]`` (placed at atom 0 / origin).
+    """Extract a surface cluster centered under the emitter axis (emitter placed at atom 0 / origin).
+
+    Parameters
+    ----------
+    shape:
+        ``"hemisphere"`` (default, standard surface PED/XPD/PhD cut): flat crystal surface
+        plane at ``z = z_surf`` facing the detector (``z <= z_surf``) with a curved
+        hemispherical bowl underneath, ``||r - (x_e, y_e, z_surf)|| <= radius``.
+        ``"sphere"``: bulk-centered sphere ``||r - r_e|| <= radius``.
+    z_surf:
+        Surface plane height in the input ``atoms`` frame (defaults to ``max(atoms.positions[:, 2])``).
 
     Returns a dict ``{"pos", "symbols", "Z", "z_top", "surface", "emitter_idx"}`` by default,
     or a ``PEDSetup`` if ``return_setup=True`` (and ``dirs``/``pols`` are provided or defaulted).
@@ -34,14 +46,23 @@ def from_ase(
     from ..observables.ped import PEDSetup
     from ..physics.thermal import free_atoms
 
+    if shape not in ("hemisphere", "sphere"):
+        raise ValueError(f"Unknown shape={shape!r}; expected 'hemisphere' or 'sphere'.")
+
     pos_all = np.asarray(atoms.get_positions(), dtype=np.float64)
     syms_all = list(atoms.get_chemical_symbols())
     Z_all = np.asarray(atoms.get_atomic_numbers(), dtype=int)
 
     origin = pos_all[emitter].copy()
     rel = pos_all - origin
-    dist = np.linalg.norm(rel, axis=1)
-    keep = dist <= float(radius) + 1e-9
+    dist_em = np.linalg.norm(rel, axis=1)
+    if shape == "hemisphere":
+        z_surf_abs = float(np.max(pos_all[:, 2])) if z_surf is None else float(z_surf)
+        cut_center = np.array([origin[0], origin[1], z_surf_abs], dtype=np.float64)
+        dist_cut = np.linalg.norm(pos_all - cut_center, axis=1)
+        keep = (pos_all[:, 2] <= z_surf_abs + 1e-9) & (dist_cut <= float(radius) + 1e-9)
+    else:
+        keep = dist_em <= float(radius) + 1e-9
     if z_min is not None:
         keep &= rel[:, 2] >= float(z_min) - 1e-9
     if z_max is not None:
@@ -51,7 +72,7 @@ def from_ase(
     idxs = np.where(keep)[0]
     # Put emitter first (atom 0), remaining sorted by distance from emitter
     others = [int(i) for i in idxs if i != emitter]
-    others.sort(key=lambda i: (dist[i], i))
+    others.sort(key=lambda i: (dist_em[i], i))
     order = [int(emitter)] + others
 
     pos = rel[order]
