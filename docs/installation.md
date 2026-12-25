@@ -29,7 +29,7 @@ JAXspec requires **Python 3.11+** and supports CPU-only workstations, Google Col
     Run in the first cell of a notebook (select CPU or T4/A100 GPU runtime):
 
     ```python
-    !pip install -q "git+https://github.com/medmo13/JAXspec.git#egg=jaxspec[ase,plot]"
+    !pip install -q "jaxspec[ase,plot] @ git+https://github.com/medmo13/JAXspec.git"
     ```
 
     Or open the pre-executed [Beginner Guide notebook](https://colab.research.google.com/github/medmo13/JAXspec/blob/main/notebooks/01_jaxspec_complete_guide.ipynb) directly.
