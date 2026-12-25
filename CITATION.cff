@@ -9,6 +9,7 @@ authors:
     affiliation: "Université de Rennes, CNRS, IPR (Institut de Physique de Rennes) - UMR 6251, F-35000 Rennes, France"
 version: 0.4.5
 date-released: 2026-12-25
+doi: "10.5281/zenodo.25638944"
 license: MIT
 repository-code: "https://github.com/medmo13/JAXspec"
 url: "https://medmo13.github.io/JAXspec/"

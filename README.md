@@ -7,6 +7,7 @@
   <a href="https://github.com/medmo13/JAXspec/actions/workflows/docs.yml"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-0ea5e9.svg" alt="Docs"/></a>
   <a href="https://colab.research.google.com/github/medmo13/JAXspec/blob/main/notebooks/01_jaxspec_complete_guide.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/></a>
   <a href="https://github.com/medmo13/JAXspec/releases/tag/v0.4.5"><img src="https://img.shields.io/badge/release-v0.4.5-0ea5e9.svg" alt="Release v0.4.5"/></a>
+  <a href="https://doi.org/10.5281/zenodo.25638943"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25638943.svg" alt="DOI"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981.svg" alt="License: MIT"/></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-3b82f6.svg" alt="Python 3.11+"/>
   <img src="https://img.shields.io/badge/backend-JAX%20%7C%20CUDA%2012-f97316.svg" alt="JAX | CUDA 12"/>
@@ -230,6 +231,7 @@ If you use **JAXspec** in your research, please cite:
   title        = {{JAXspec: Adjoint Multiple-Scattering Photoelectron Diffraction and Structural Inversion}},
   version      = {0.4.5},
   year         = {2026},
+  doi          = {10.5281/zenodo.25638944},
   url          = {https://github.com/medmo13/JAXspec},
   license      = {MIT}
 }
