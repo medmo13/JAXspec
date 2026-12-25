@@ -2,6 +2,13 @@
 
 All notable technical changes to **JAXspec** are documented in this file.
 
+## [0.4.6] - 2026-12-25
+
+### Fixed
+- `jaxspec.io.from_ase` now defaults to `shape="hemisphere"`, centering the hemispherical cut on the surface plane directly above the emitter (`z <= z_surf`, `||r - (x_e, y_e, z_surf)|| <= R`) so surface PED/XPD/PhD clusters always present a wide flat crystal surface facing the detector over a curved substrate bowl (`shape="sphere"` retained for bulk).
+- Updated `tests/test_sprint1.py` with automated flat-top hemisphere invariant assertions.
+- Rebuilt `notebooks/01_jaxspec_complete_guide.ipynb`, `docs/assets/example_forward_inverse.png`, `examples/01_forward_4solvers.py`, `examples/02_inverse_ad_fit.py`, `docs/quickstart.md`, and `README.md` with the 42-atom flat-top `Cu(001)` hemisphere (`16 -> 13 -> 12 -> 1` atoms).
+
 ## [0.4.5] - 2026-12-25
 
 ### Added

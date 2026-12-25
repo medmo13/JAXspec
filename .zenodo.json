@@ -1,6 +1,6 @@
 {
   "title": "JAXspec: Adjoint Multiple-Scattering Photoelectron Diffraction and Structural Inversion",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "upload_type": "software",
   "license": "MIT",
   "description": "Open-source Python/JAX framework for forward simulation, Poisson Fisher experimental design, and exact reverse-mode adjoint structural inversion in full multiple-scattering photoelectron diffraction (PED/XPD and PhD), supporting CPU and CUDA 12 solvers, worked tutorials, and built-in ray-traced 3D cluster visualization.",

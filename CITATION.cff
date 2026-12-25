@@ -7,7 +7,7 @@ authors:
     family-names: Benaissa
     orcid: "https://orcid.org/0000-0003-4727-3658"
     affiliation: "Université de Rennes, CNRS, IPR (Institut de Physique de Rennes) - UMR 6251, F-35000 Rennes, France"
-version: 0.4.5
+version: 0.4.6
 date-released: 2026-12-25
 doi: "10.5281/zenodo.25638944"
 license: MIT
