@@ -1,0 +1,161 @@
+<p align="center">
+  <img src="docs/assets/jaxspec_banner.svg" alt="JAXspec Banner" width="100%"/>
+</p>
+
+<p align="center">
+  <a href="https://github.com/medmo13/JAXspec/actions/workflows/ci.yml"><img src="https://github.com/medmo13/JAXspec/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
+  <a href="https://github.com/medmo13/JAXspec/releases/tag/v0.4.4"><img src="https://img.shields.io/badge/release-v0.4.4-0ea5e9.svg" alt="Release v0.4.4"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981.svg" alt="License: MIT"/></a>
+  <img src="https://img.shields.io/badge/python-3.11%2B-3b82f6.svg" alt="Python 3.11+"/>
+  <img src="https://img.shields.io/badge/backend-JAX%20%7C%20CUDA%2012-f97316.svg" alt="JAX | CUDA 12"/>
+</p>
+
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#key-capabilities">Key Capabilities</a> ·
+  <a href="#solver-architecture">Solver Architecture</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#verification">Verification</a> ·
+  <a href="#citation">Citation</a>
+</p>
+
+---
+
+## Overview
+
+**JAXspec** is an open-source Python/JAX framework for forward simulation, pre-experiment statistical design, and gradient-based three-dimensional structural inversion in angle-scanned core-level photoelectron diffraction (PED/XPD) and energy-scanned photoelectron diffraction (PhD). Because photoemission amplitudes across all detector directions, light polarizations, and initial core-state magnetic quantum numbers factor linearly through the dipole-allowed absorber columns of the inverse multiple-scattering operator $(\mathbf{I} - \mathbf{T}\mathbf{G}_0)^{-1}$, JAXspec evaluates exact reverse-mode Wirtinger derivatives with respect to all atomic positions, complex wave-number components, mean-square thermal displacements, and single-site scattering elements using one adjoint solve reusing the forward factorization.
+
+The library couples a self-contained muffin-tin scattering engine—overlapping-atom Mattheiss potentials, Norman sphere radii, excited-state Hedin–Lundqvist optical self-energies, static von Barth–Hedin exchange–correlation, Schrödinger and Koelling–Harmon scalar-relativistic radial integrators, and pole-free principal-branch radial dipole elements—to four interchangeable CPU and CUDA linear solvers scaling up to matrix dimension $n = 49{,}005$ on a 4 GB GPU.
+
+---
+
+## Key Capabilities
+
+| Module | Physical & Numerical Features |
+| :--- | :--- |
+| **`jaxspec.physics`** | Self-consistent atomic LDA; Mattheiss overlapping-atom muffin-tin potential with Norman radii; Hedin–Lundqvist (`xc="hl"`) and von Barth–Hedin (`xc="vbh"`) potentials; continuous muffin-tin zero (`mt_zero="continuous"`) and boundary-step diagnostics; Schrödinger and Koelling–Harmon scalar-relativistic radial solvers (`relativistic=True`); pole-free principal-branch dipole integrals; complex-argument spherical Hankel propagator $h_\ell(\tilde{k}r)$ with pole-free Cartesian ladder gradients; smooth surface-enhanced Debye–Waller damping. |
+| **`jaxspec.algorithms`** | Unified `UnifiedPED` / `make_solver` interface over dense double/mixed-precision CPU LU (`lu`), mixed-precision CUDA cuSOLVER LU with on-device factor reuse (`gpu_lu`), and chunked matrix-free Rehr–Albers separable GMRES on CPU (`gmres`) and GPU (`gmres_gpu`) with gradient checkpointing. |
+| **`jaxspec.observables`** | Angle-scanned `PEDModel` (including `movable_cluster_geometry` for differentiable coordinate updates) and multi-energy `UnifiedPhD` / `PhDModel`; differentiable Snell surface refraction (`snell_refract_jax`); crystallographic $C_{3v}$ / $C_{4v}$ domain averaging; great-circle Gaussian analyzer angular broadening (`gaussian_angular_broaden`). |
+| **`jaxspec.inverse`** | Quadratic intensity and modulation reliability factors (`r_factor`), Poisson negative log-likelihood (`poisson_nll`), $\mathrm{SO}(3)$-invariant pair-distance and steric regularization (`pair_distance_prior`), L-BFGS-B and Levenberg–Marquardt refinement, Gauss–Newton covariance, Cramér–Rao bounds, and Poisson Fisher eigenspectrum analysis (`fisher_eigenspectrum`). |
+| **`jaxspec.io` & `viz`** | ASE structure builder (`from_ase`), external reference-code readers/exporters (`MsSpec`, `EDAC`), stereographic projections ($r = \tan(\theta/2)$), residual maps, and polar/azimuthal scan plots. |
+
+---
+
+## Solver Architecture
+
+| Solver | Linear Algebra & Adjoint | Precision | Device | Primary Regime |
+| :--- | :--- | :--- | :--- | :--- |
+| `lu` | Direct LU + custom Wirtinger VJP | FP64 / mixed FP32+FP64 | CPU | Exact reference oracle ($n \lesssim 8{,}000$), CI, gradient verification |
+| `gpu_lu` | cuSOLVER LU + host FP64 iterative refinement | FP32 factor + FP64 refine | CUDA (`libdmsgpu.so`) | Fast dense forward + adjoint solves ($n \lesssim 18{,}000$) |
+| `gmres` | Matrix-free Rehr–Albers RTR–GMRES | FP64 | CPU | Low-memory workstations without CUDA |
+| `gmres_gpu` | Chunked matrix-free Rehr–Albers RTR–GMRES | FP64 | CUDA (JAX) | Large clusters ($n > 18{,}000$ up to $n = 49{,}005$ in $\sim 1.5\text{ GiB}$ host RSS) |
+
+---
+
+## Installation
+
+Create an isolated Python 3.11+ virtual environment:
+
+```bash
+git clone https://github.com/medmo13/JAXspec.git
+cd JAXspec
+python3 -m venv .venv
+
+# CPU installation
+.venv/bin/pip install -e ".[ase,plot,test]"
+
+# Optional NVIDIA CUDA 12 GPU support + cuSOLVER shared library for solver="gpu_lu"
+.venv/bin/pip install "jax[cuda12]"
+make gpu-lib
+```
+
+On GPUs with limited video memory (e.g., 4 GB VRAM), disable upfront XLA memory preallocation:
+
+```bash
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4
+```
+
+---
+
+## Quickstart
+
+```python
+import jax.numpy as jnp
+from ase.build import fcc100
+from jaxspec import PEDSetup, UnifiedPED, from_ase
+from jaxspec.observables.geometry import theta_scan_eps_sets
+from jaxspec.physics.phases import tl_from_delta
+
+slab = fcc100("Cu", size=(3, 3, 3), vacuum=8.0)
+clu = from_ase(slab, emitter=13, radius=4.0)
+t_cu = tl_from_delta([0.4, -0.7, 0.3, 0.1])
+dirs, pols = theta_scan_eps_sets([0.0, 20.0, 45.0], phi_deg=0.0, th_light_deg=-55.0)
+
+setup = PEDSetup(
+    pos=clu["pos"],
+    lmax=[3] * len(clu["pos"]),
+    t=[t_cu] * len(clu["pos"]),
+    k=6.0 + 0.08j,
+    li=0,
+    rad=(0.0, 1.0),
+    dirs=dirs,
+    pols=pols,
+    gamma=0.08,
+    z_top=clu["z_top"] + 0.5,
+    rad_convention="exact",
+)
+model = UnifiedPED(setup, solver="lu", damping="complex")
+intensity = model.forward()
+loss_fn = lambda I, p: jnp.sum(I**2)
+val, grad = model.value_and_grad(loss_fn, argnames=("pos",))(model.params())
+```
+
+Runnable end-to-end demonstrations are provided in [`examples/`](examples/):
+
+```bash
+.venv/bin/python examples/01_forward_4solvers.py
+.venv/bin/python examples/02_inverse_ad_fit.py
+.venv/bin/python examples/03_real_data_blg_demo.py
+.venv/bin/python examples/04_v04_features_demo.py
+```
+
+---
+
+## Verification
+
+Run the automated 74-test verification suite covering solver parity, complex Wirtinger gradients against central finite differences, Ramsauer-node dipole stability, polar-axis ladder regularity, $\mathrm{SO}(3)$ and point-group symmetries, Koelling–Harmon relativistic limits, and Fisher uncertainty spectra:
+
+```bash
+# CPU verification suite
+make test-cpu
+
+# Full GPU + CPU verification suite
+make test-gpu
+```
+
+External public synchrotron dataset provenance and download checks are documented in [`benchmarks/data/SOURCES.md`](benchmarks/data/SOURCES.md) and [`benchmarks/fetch_data.py`](benchmarks/fetch_data.py) (`python benchmarks/fetch_data.py --info`).
+
+---
+
+## Citation
+
+If you use **JAXspec** in your research, please cite:
+
+```bibtex
+@software{benaissa2026jaxspec,
+  author       = {Benaissa, Mohammed},
+  title        = {{JAXspec: Adjoint Multiple-Scattering Photoelectron Diffraction and Structural Inversion}},
+  version      = {0.4.4},
+  year         = {2026},
+  url          = {https://github.com/medmo13/JAXspec},
+  license      = {MIT}
+}
+```
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).

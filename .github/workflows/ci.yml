@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-cpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install JAXspec (CPU)
+        run: pip install -e ".[ase,plot,test]"
+      - name: Run CPU test suite
+        env:
+          CUDA_VISIBLE_DEVICES: ""
+          JAX_PLATFORMS: "cpu"
+          OPENBLAS_NUM_THREADS: "2"
+          OMP_NUM_THREADS: "2"
+        run: pytest -q
+      - name: Smoke-test examples (CPU)
+        env:
+          CUDA_VISIBLE_DEVICES: ""
+          JAX_PLATFORMS: "cpu"
+          OPENBLAS_NUM_THREADS: "2"
+          OMP_NUM_THREADS: "2"
+        run: |
+          python examples/01_forward_4solvers.py
+          python examples/02_inverse_ad_fit.py
+          python examples/03_real_data_blg_demo.py
+          python examples/04_v04_features_demo.py

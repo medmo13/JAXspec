@@ -1,0 +1,56 @@
+"""Spectroscopy observables (PED/XPD, PhD) and detector/symmetry geometry."""
+
+from . import geometry, ped, phd
+from .geometry import (
+    average_domains,
+    average_emitters,
+    c3v_ops,
+    c4v_ops,
+    c6v_ops,
+    fixed_light,
+    gaussian_angular_broaden,
+    hemisphere,
+    movable_cluster_geometry,
+    polarizations,
+    snell_refract_jax,
+    subtract_linear_polar_bg_jax,
+    sym_c3v_jax,
+    sym_c4v_jax,
+    theta_scan_eps_sets,
+    theta_scan_geometry,
+)
+from .ped import PED, PEDModel, PEDSetup, RtrPED, amplitudes_to_intensity, final_channels, source_weights
+from .phd import PhDModel, UnifiedPhD, linear_geometry, poly_projector
+
+__all__ = [
+    "PED",
+    "PEDModel",
+    "PEDSetup",
+    "PhDModel",
+    "RtrPED",
+    "UnifiedPhD",
+    "amplitudes_to_intensity",
+    "average_domains",
+    "average_emitters",
+    "c3v_ops",
+    "c4v_ops",
+    "c6v_ops",
+    "final_channels",
+    "fixed_light",
+    "gaussian_angular_broaden",
+    "geometry",
+    "hemisphere",
+    "linear_geometry",
+    "movable_cluster_geometry",
+    "ped",
+    "phd",
+    "polarizations",
+    "poly_projector",
+    "snell_refract_jax",
+    "source_weights",
+    "subtract_linear_polar_bg_jax",
+    "sym_c3v_jax",
+    "sym_c4v_jax",
+    "theta_scan_eps_sets",
+    "theta_scan_geometry",
+]

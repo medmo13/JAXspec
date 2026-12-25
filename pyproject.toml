@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jaxspec"
+version = "0.4.4"
+description = "Differentiable full multiple-scattering photoelectron diffraction in JAX (dense LU adjoint + matrix-free RTR-GMRES)."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "Mohammed Benaissa" }]
+keywords = ["photoelectron diffraction", "multiple scattering", "JAX", "automatic differentiation", "adjoint method", "XPD", "PhD"]
+dependencies = [
+    "jax>=0.4.30",
+    "numpy>=1.26",
+    "scipy>=1.12",
+]
+
+[project.urls]
+Homepage = "https://github.com/medmo13/JAXspec"
+Repository = "https://github.com/medmo13/JAXspec"
+Issues = "https://github.com/medmo13/JAXspec/issues"
+
+[project.optional-dependencies]
+ase = ["ase>=3.22"]
+plot = ["matplotlib>=3.8"]
+test = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+include = ["jaxspec*"]

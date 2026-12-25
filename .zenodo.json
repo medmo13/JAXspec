@@ -1,0 +1,24 @@
+{
+  "title": "JAXspec: Adjoint Multiple-Scattering Photoelectron Diffraction and Structural Inversion",
+  "version": "0.4.4",
+  "upload_type": "software",
+  "license": "MIT",
+  "description": "Open-source Python/JAX framework for forward simulation, Poisson Fisher experimental design, and exact reverse-mode adjoint structural inversion in full multiple-scattering photoelectron diffraction (PED/XPD and PhD).",
+  "creators": [
+    {
+      "name": "Benaissa, Mohammed",
+      "affiliation": "Université de Rennes, CNRS, IPR (Institut de Physique de Rennes) - UMR 6251, F-35000 Rennes, France",
+      "orcid": "0000-0003-4727-3658"
+    }
+  ],
+  "keywords": [
+    "photoelectron diffraction",
+    "multiple scattering theory",
+    "automatic differentiation",
+    "adjoint method",
+    "JAX",
+    "surface crystallography",
+    "Fisher information",
+    "inverse scattering"
+  ]
+}
