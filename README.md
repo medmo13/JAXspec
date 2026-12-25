@@ -236,7 +236,7 @@ If you use **JAXspec** in your research, please cite:
   title        = {{JAXspec: Adjoint Multiple-Scattering Photoelectron Diffraction and Structural Inversion}},
   version      = {0.4.6},
   year         = {2026},
-  doi          = {10.5281/zenodo.25638944},
+  doi          = {10.5281/zenodo.25639994},
   url          = {https://github.com/medmo13/JAXspec},
   license      = {MIT}
 }
