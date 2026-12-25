@@ -1,15 +1,18 @@
 cff-version: 1.2.0
 title: "JAXspec: Adjoint Multiple-Scattering Photoelectron Diffraction and Structural Inversion"
-message: "If you use JAXspec in your research, please cite this software and the accompanying article."
+message: "If you use JAXspec in your research, please cite this software using the metadata below."
 type: software
 authors:
   - given-names: Mohammed
     family-names: Benaissa
     orcid: "https://orcid.org/0000-0003-4727-3658"
     affiliation: "Université de Rennes, CNRS, IPR (Institut de Physique de Rennes) - UMR 6251, F-35000 Rennes, France"
-version: 0.4.4
+version: 0.4.5
 date-released: 2026-12-25
 license: MIT
+repository-code: "https://github.com/medmo13/JAXspec"
+url: "https://medmo13.github.io/JAXspec/"
+abstract: "Open-source Python/JAX framework for forward simulation, Poisson Fisher experimental design, and exact reverse-mode adjoint structural inversion in full multiple-scattering photoelectron diffraction (PED/XPD and PhD), supporting CPU and CUDA 12 solvers plus built-in ray-traced 3D cluster visualization."
 keywords:
   - photoelectron diffraction
   - multiple scattering

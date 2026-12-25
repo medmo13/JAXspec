@@ -6,7 +6,7 @@
   <a href="https://github.com/medmo13/JAXspec/actions/workflows/ci.yml"><img src="https://github.com/medmo13/JAXspec/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
   <a href="https://github.com/medmo13/JAXspec/actions/workflows/docs.yml"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-0ea5e9.svg" alt="Docs"/></a>
   <a href="https://colab.research.google.com/github/medmo13/JAXspec/blob/main/notebooks/01_jaxspec_complete_guide.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/></a>
-  <a href="https://github.com/medmo13/JAXspec/releases/tag/v0.4.4"><img src="https://img.shields.io/badge/release-v0.4.4-0ea5e9.svg" alt="Release v0.4.4"/></a>
+  <a href="https://github.com/medmo13/JAXspec/releases/tag/v0.4.5"><img src="https://img.shields.io/badge/release-v0.4.5-0ea5e9.svg" alt="Release v0.4.5"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981.svg" alt="License: MIT"/></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-3b82f6.svg" alt="Python 3.11+"/>
   <img src="https://img.shields.io/badge/backend-JAX%20%7C%20CUDA%2012-f97316.svg" alt="JAX | CUDA 12"/>
@@ -16,6 +16,7 @@
   <a href="https://medmo13.github.io/JAXspec/">Documentation</a> ·
   <a href="notebooks/01_jaxspec_complete_guide.ipynb">Beginner Notebook</a> ·
   <a href="#visual-example">Example</a> ·
+  <a href="#benchmarks">Benchmarks</a> ·
   <a href="#key-capabilities">Capabilities</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#quickstart">Quickstart</a> ·
@@ -85,9 +86,31 @@ New users can step through installation, standalone scattering physics, forward 
 
 ---
 
+## Benchmarks
+
+<p align="center">
+  <img src="docs/assets/benchmarks_4solvers.png" alt="JAXspec 4-solver scaling and parity benchmarks" width="96%"/>
+</p>
+
+Steady-state post-JIT timings and parity on standalone `Cu(001)` clusters (200 eV, Mattheiss + Hedin–Lundqvist, Koelling–Harmon scalar-relativistic phases, `NVIDIA RTX A500 4 GB` + CPU; full table in [docs/benchmarks.md](https://medmo13.github.io/JAXspec/benchmarks/)):
+
+| Cluster | Matrix $n$ | Fastest Solver | Forward + Adjoint | Max rel. $\Delta I$ vs. `lu` | Max rel. $\Delta \nabla_{\mathbf{R}}\mathcal{L}$ vs. `lu` |
+| :--- | :---: | :--- | :---: | :---: | :---: |
+| `18 atoms`, $\ell_{\max}=3$ | 288 | `lu` (CPU) | `0.008 s` | `3.15e-15` (`gmres`) | `3.72e-09` (vs. central FD) |
+| `46 atoms`, $\ell_{\max}=4$ | 1,150 | `lu` (CPU) / `gpu_lu` | `0.099 s` / `0.120 s` | `1.69e-14` (`gmres_gpu`) | `3.26e-14` (`gmres_gpu`) |
+| `70 atoms`, $\ell_{\max}=5$ | 2,520 | `gpu_lu` (CUDA) | **`0.390 s`** | `8.66e-15` (`gmres_gpu`) | `1.32e-14` (`gmres_gpu`) |
+
+---
+
 ## Installation
 
-Create an isolated Python 3.11+ virtual environment:
+Install directly from GitHub in seconds (CPU default):
+
+```bash
+pip install "jaxspec[ase,plot] @ git+https://github.com/medmo13/JAXspec.git"
+```
+
+Or clone for local development and CUDA 12 GPU acceleration:
 
 ```bash
 git clone https://github.com/medmo13/JAXspec.git
@@ -205,7 +228,7 @@ If you use **JAXspec** in your research, please cite:
 @software{benaissa2026jaxspec,
   author       = {Benaissa, Mohammed},
   title        = {{JAXspec: Adjoint Multiple-Scattering Photoelectron Diffraction and Structural Inversion}},
-  version      = {0.4.4},
+  version      = {0.4.5},
   year         = {2026},
   url          = {https://github.com/medmo13/JAXspec},
   license      = {MIT}

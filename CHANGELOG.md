@@ -2,6 +2,19 @@
 
 All notable technical changes to **JAXspec** are documented in this file.
 
+## [0.4.5] - 2026-12-25
+
+### Added
+- Built-in pure-NumPy studio ray-tracer (`jaxspec.viz.structure`: `plot_cluster_3d`, `raytrace_cluster`, `ELEMENT_MATERIALS`) with Blinn–Phong metallic/satin shading, two-tone split-cylinder bonds, ambient occlusion, soft studio drop shadows, 3D cone arrows, ghost wireframe spheres, and crystallographic `a/b/c` triads.
+- Executed, beginner-friendly Jupyter tutorial (`notebooks/01_jaxspec_complete_guide.ipynb`) with plain-language theory notes, symbol guides, 3D cluster visuals, step-by-step plots, and PEP 508 Google Colab auto-installation.
+- MkDocs Material + MathJax documentation site deployed via GitHub Pages (`https://medmo13.github.io/JAXspec/`) including a reproducible `Benchmarks` page with 4-solver parity and scaling results.
+- Repository community templates (`.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`), `ROADMAP.md`, animated hero banner, and front-page inverse-design Cu(001) frown-to-smile-to-wink animation.
+- Automated unit tests for 3D cluster visualization (`tests/test_viz_structure.py`).
+
+### Changed
+- Standardized Google Colab and pip installation instructions to PEP 508 direct URL syntax (`jaxspec[ase,plot] @ git+https://github.com/medmo13/JAXspec.git`).
+- Added `pillow>=10.0` to the optional `plot` dependency group in `pyproject.toml`.
+
 ## [0.4.4] - 2026-12-25
 
 ### Added
@@ -10,4 +23,4 @@ All notable technical changes to **JAXspec** are documented in this file.
 - Standalone muffin-tin potential and radial scattering engine: atomic LDA, Mattheiss superposition with Norman radii, Hedin–Lundqvist optical self-energy (`xc="hl"`), static von Barth–Hedin potential (`xc="vbh"`), continuous muffin-tin zero (`mt_zero="continuous"`), Koelling–Harmon scalar-relativistic radial integrator (`relativistic=True`), and pole-free principal-branch radial dipole elements.
 - Unified four-solver architecture (`lu`, `gpu_lu`, `gmres`, `gmres_gpu`) with chunked Rehr–Albers separable pair streaming and gradient checkpointing up to matrix dimension $n = 49{,}005$.
 - Differentiable Snell surface refraction (`snell_refract_jax`), great-circle Gaussian analyzer angular broadening (`gaussian_angular_broaden`), crystallographic $C_{3v}$ / $C_{4v}$ domain symmetrization, $\mathrm{SO}(3)$-invariant pair-distance regularization (`pair_distance_prior`), and Poisson Fisher eigenspectrum analysis (`fisher_eigenspectrum`).
-- Multi-energy photoelectron diffraction interface (`UnifiedPhD`, `PhDModel`), runnable `examples/01..04`, and 74-test automated CPU/GPU verification suite.
+- Multi-energy photoelectron diffraction interface (`UnifiedPhD`, `PhDModel`), runnable `examples/01..04`, and automated CPU/GPU verification suite.

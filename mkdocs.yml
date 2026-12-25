@@ -61,5 +61,6 @@ nav:
   - Quickstart: quickstart.md
   - Physics & Formalism: physics.md
   - Solvers & GPU: solvers.md
+  - Benchmarks: benchmarks.md
   - API Reference: api.md
   - Verification: verification.md
