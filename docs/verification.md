@@ -1,6 +1,6 @@
 # Verification
 
-JAXspec includes an automated `pytest` verification suite covering physics invariants, numerical parity, and gradient accuracy.
+JAXspec includes an automated `pytest` verification suite (**77 tests**) covering physics invariants, numerical parity, gradient accuracy, and 3D structure visualization.
 
 ## Running the Test Suite
 
@@ -23,6 +23,12 @@ make test-gpu
 | `tests/test_v07_physics_and_inverse.py` | Koelling–Harmon scalar-relativistic limits, Snell refraction, angular broadening, steric priors, Fisher spectra |
 | `tests/test_v041_audit_fixes.py` | MT-zero step diagnostics, `UnifiedPhD` gradients, and regression checks |
 | `tests/test_ad_and_solvers_stress.py` | Stress tests across angular momenta, multi-channel emitters, and iterative solver tolerances |
+| `tests/test_sprint1.py` | Core package imports, `check_env`, `from_ase` hemisphere/sphere cuts and validation, analytic dipole integral, symmetry ops, L-BFGS/CRB, and I/O round-trips |
+| `tests/test_viz_structure.py` | Pure-NumPy ray-traced 3D cluster renderer (`raytrace_cluster`, `plot_cluster_3d`, `ELEMENT_MATERIALS`) and input edge cases |
+
+## Archival Release
+
+Release **`v0.4.6`** is archived on Zenodo at DOI [`10.5281/zenodo.25639994`](https://doi.org/10.5281/zenodo.25639994) (concept DOI [`10.5281/zenodo.25638943`](https://doi.org/10.5281/zenodo.25638943)).
 
 ## Public Dataset Provenance
 

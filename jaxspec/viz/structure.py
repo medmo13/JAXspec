@@ -261,6 +261,11 @@ def raytrace_cluster(
     ys_world = y1 - (np.arange(H, dtype=np.float32) + 0.5) * dy_px
 
     n_at = len(pr)
+    if n_at == 0:
+        out = Image.fromarray(np.clip(img * 255.0 + 0.5, 0, 255).astype(np.uint8), mode="RGB")
+        return out.resize((width_px, height_px), Image.Resampling.LANCZOS) if ssaa > 1 else out
+    if len(roles) != n_at:
+        raise ValueError(f"Expected {n_at} roles to match pr, got {len(roles)}.")
     dens_fac = float(np.clip((26.0 / max(n_at, 14)) ** 0.28, 0.44, 1.12)) * sphere_scale
     radii = np.empty(n_at, dtype=np.float32)
     colors = np.empty((n_at, 3), dtype=np.float32)
@@ -309,7 +314,7 @@ def raytrace_cluster(
 
     # 2. Optional faint translucent surface ellipse ring (drawn softly behind foreground)
     if surface_ring_pr is not None and len(surface_ring_pr) > 2:
-        pts_x = _to_px_x(surface_ring_pr[:, 0]) if False else (surface_ring_pr[:, 0] - x0) / dx_px
+        pts_x = (surface_ring_pr[:, 0] - x0) / dx_px
         pts_y = (y1 - surface_ring_pr[:, 1]) / dy_px
         from PIL import ImageDraw
         ov = Image.fromarray((img * 255.0).astype(np.uint8), mode="RGB").convert("RGBA")
@@ -548,9 +553,13 @@ def plot_cluster_3d(
     from matplotlib.lines import Line2D
 
     pos_arr = np.asarray(pos, dtype=np.float64)
+    if pos_arr.ndim != 2 or pos_arr.shape[1] != 3 or len(pos_arr) == 0:
+        raise ValueError(f"pos must be a non-empty (N, 3) array, got shape {pos_arr.shape}.")
     n_at = len(pos_arr)
     if roles is None:
         roles = ["emitter"] + ["Cu"] * (n_at - 1)
+    elif len(roles) != n_at:
+        raise ValueError(f"Expected {n_at} roles to match pos, got {len(roles)}.")
 
     center = 0.5 * (pos_arr.min(axis=0) + pos_arr.max(axis=0))
     Rm = _camera_matrix(elev, azim)

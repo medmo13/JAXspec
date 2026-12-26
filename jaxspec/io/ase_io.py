@@ -48,10 +48,17 @@ def from_ase(
 
     if shape not in ("hemisphere", "sphere"):
         raise ValueError(f"Unknown shape={shape!r}; expected 'hemisphere' or 'sphere'.")
+    if float(radius) < 0.0:
+        raise ValueError(f"radius must be non-negative, got {radius!r}.")
 
     pos_all = np.asarray(atoms.get_positions(), dtype=np.float64)
     syms_all = list(atoms.get_chemical_symbols())
     Z_all = np.asarray(atoms.get_atomic_numbers(), dtype=int)
+
+    n_all = len(pos_all)
+    emitter = int(emitter)
+    if not (0 <= emitter < n_all):
+        raise IndexError(f"emitter index {emitter} out of range for {n_all} atoms.")
 
     origin = pos_all[emitter].copy()
     rel = pos_all - origin

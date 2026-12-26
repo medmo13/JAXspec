@@ -32,8 +32,9 @@ Using the exact complex-argument outgoing spherical Hankel propagator $h_\ell^{(
 - **Radial phase shifts:** Schrödinger (`relativistic=False`) and Koelling–Harmon scalar-relativistic (`relativistic=True`) integrators (`phase_shifts`).
 - **Dipole elements:** Pole-free principal-branch emitter factor $\exp(\mathrm{i}\delta_{\ell_c}) = \sqrt{1 + 2\mathrm{i}t_{\ell_c}}$ (`rad_convention="exact"`) avoiding division by $\sin\delta_{\ell_c}$ near Ramsauer–Townsend nodes.
 
-## Observables & Regularization
+## Observables, Geometry & Regularization
 
+- **Surface cluster cut:** `from_ase(..., shape="hemisphere", z_surf=...)` extracts a flat-top surface hemisphere ($z \le z_{\mathrm{surf}}$, $\|\mathbf{r} - (x_e, y_e, z_{\mathrm{surf}})\| \le R$) centered under the emitter axis, with `shape="sphere"` available for bulk-centered cuts.
 - **Snell refraction:** Differentiable surface refraction and transmission Jacobian (`snell_refract_jax`).
 - **Angular broadening:** Flux-preserving great-circle Gaussian convolution (`gaussian_angular_broaden`).
 - **Symmetry averaging:** Point-group operators for $C_{3v}$, $C_{4v}$, and $C_{6v}$ (`c3v_ops`, `c4v_ops`, `c6v_ops`, `sym_c3v_jax`, `sym_c4v_jax`).

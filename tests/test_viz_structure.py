@@ -68,3 +68,24 @@ def test_plot_cluster_3d_on_matplotlib_axes():
         assert ax.get_legend() is not None
     finally:
         plt.close(fig)
+
+
+def test_plot_cluster_3d_edge_cases():
+    import pytest
+
+    pos = np.array([[0.0, 0.0, 0.0], [2.5, 0.0, 0.0]])
+    fig, ax = plt.subplots(figsize=(3.0, 3.0))
+    try:
+        img = plot_cluster_3d(ax, pos, roles=None, bond_cut=0.0, width_px=80, height_px=80, ssaa=1)
+        assert img.size == (80, 80)
+        with pytest.raises(ValueError):
+            plot_cluster_3d(ax, np.empty((0, 3)), width_px=64, height_px=64, ssaa=1)
+        with pytest.raises(ValueError):
+            plot_cluster_3d(ax, pos, roles=["emitter"], width_px=64, height_px=64, ssaa=1)
+    finally:
+        plt.close(fig)
+
+    empty_img = raytrace_cluster(np.empty((0, 3), dtype=np.float32), [], width_px=40, height_px=40, xlim=(-1, 1), ylim=(-1, 1), ssaa=1)
+    assert empty_img.size == (40, 40)
+    with pytest.raises(ValueError):
+        raytrace_cluster(pos.astype(np.float32), ["emitter"], width_px=40, height_px=40, xlim=(-1, 1), ylim=(-1, 1), ssaa=1)

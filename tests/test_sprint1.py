@@ -70,6 +70,21 @@ class TestSprint1Freeze(unittest.TestCase):
         rad_from_surf = np.linalg.norm(pos - np.array([0.0, 0.0, z_top]), axis=1)
         self.assertLessEqual(float(np.max(rad_from_surf)), 5.6 + 1e-8)
 
+        # Explicit z_surf override excludes higher atoms (except emitter if forced)
+        z_cut = float(z_vals[-2])
+        hemi_cut = from_ase(slab, emitter=i_em, radius=5.6, z_surf=z_cut)
+        self.assertLessEqual(float(np.max(hemi_cut["pos"][:, 2] + slab.get_positions()[i_em, 2])), z_cut + 1e-8)
+
+        # Validation guards
+        with self.assertRaises(ValueError):
+            from_ase(slab, emitter=i_em, radius=5.0, shape="cube")
+        with self.assertRaises(ValueError):
+            from_ase(slab, emitter=i_em, radius=-1.0)
+        with self.assertRaises(IndexError):
+            from_ase(slab, emitter=-1, radius=5.0)
+        with self.assertRaises(IndexError):
+            from_ase(slab, emitter=len(slab), radius=5.0)
+
     def test_04_radial_dipole_integral_analytic(self):
         k = 2.0
         r = np.geomspace(1e-5, 25.0, 4000)

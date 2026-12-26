@@ -28,11 +28,12 @@
 | `jaxspec.algorithms` | Unified `UnifiedPED` interface over CPU LU (`lu`), CUDA cuSOLVER LU (`gpu_lu`), and matrix-free Rehr–Albers GMRES on CPU (`gmres`) and GPU (`gmres_gpu`). |
 | `jaxspec.observables` | `PEDSetup`, `PEDModel`, `PhDModel`, `UnifiedPhD`, differentiable Snell refraction, point-group averaging ($C_{3v}, C_{4v}, C_{6v}$), and great-circle Gaussian angular broadening. |
 | `jaxspec.inverse` | Modulation and $R$-factor losses, Poisson NLL, $\mathrm{SO}(3)$-invariant pair-distance/steric regularization, L-BFGS-B, Levenberg–Marquardt, Gauss–Newton covariance, Cramér–Rao bounds, and `fisher_eigenspectrum`. |
-| `jaxspec.io` | ASE integration (`from_ase`), external reference readers/exporters (`MsSpec`, `EDAC`), and NPZ/JSON export. |
-| `jaxspec.viz` | Stereographic projection maps, signed residual maps, and polar/azimuthal scan plots. |
+| `jaxspec.io` | ASE integration (`from_ase` with flat-top surface hemisphere default), external reference readers/exporters (`MsSpec`, `EDAC`), and NPZ/JSON export. |
+| `jaxspec.viz` | Stereographic projection maps, signed residual maps, polar/azimuthal scan plots, and ray-traced 3D cluster rendering (`plot_cluster_3d`, `raytrace_cluster`, `ELEMENT_MATERIALS`). |
 
 ## Where to Start
 
 - **New to JAXspec?** Open the interactive [Beginner Jupyter Notebook](https://colab.research.google.com/github/medmo13/JAXspec/blob/main/notebooks/01_jaxspec_complete_guide.ipynb) in Google Colab or run it locally from `notebooks/01_jaxspec_complete_guide.ipynb`.
 - **Installing locally?** See [Installation](installation.md) for CPU and NVIDIA CUDA 12 setup.
 - **Ready to code?** Follow [Quickstart](quickstart.md) for minimal forward and reverse-mode examples.
+- **Archival citation:** Release `v0.4.6` — Zenodo DOI [`10.5281/zenodo.25639994`](https://doi.org/10.5281/zenodo.25639994) (concept DOI [`10.5281/zenodo.25638943`](https://doi.org/10.5281/zenodo.25638943)).
