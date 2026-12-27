@@ -14,6 +14,7 @@ that is freed immediately after ``cudaMemcpy`` — eliminating XLA's multi-copy
 scatter buffers (which previously inflated host RSS to ~11x one complex64 matrix,
 e.g. 18.2 GB at n=15,939).
 """
+
 from __future__ import annotations
 
 import os
@@ -31,8 +32,15 @@ jax.config.update("jax_enable_x64", True)
 
 
 class JaxPED:
-    def __init__(self, s, mode: str = "adjoint", pair_chunk: int = 128, precision: str | None = None,
-                 n_refine: int = 1, damping: str = "complex"):
+    def __init__(
+        self,
+        s,
+        mode: str = "adjoint",
+        pair_chunk: int = 128,
+        precision: str | None = None,
+        n_refine: int = 1,
+        damping: str = "complex",
+    ):
         from ..observables.ped import PED
 
         if damping not in ("complex", "msspec"):
@@ -83,7 +91,9 @@ class JaxPED:
         self.use_dw = s.U is not None
         self.B = jnp.zeros((self.n, len(ref.cols)), complex).at[self.cols, jnp.arange(len(ref.cols))].set(1.0)
         self._ms_solve = self._make_ms_solve()
-        self._ms_solve_nofree = self._make_ms_solve(auto_free_gpu=False) if self.precision == "gpu" else self._ms_solve
+        self._ms_solve_nofree = (
+            self._make_ms_solve(auto_free_gpu=False) if self.precision == "gpu" else self._ms_solve
+        )
         self._intens = jax.jit(self.intensities)
 
     def params(self):
@@ -111,11 +121,7 @@ class JaxPED:
         if self.damping == "complex":
             kt = q + 1j * kappa
             return hankel_jax(self.Lc, kt * r)[:, self._Lof()] * ylm_jax(self.Lc, R)
-        return (
-            jnp.exp(-kappa * r)[:, None]
-            * hankel_jax(self.Lc, q * r)[:, self._Lof()]
-            * ylm_jax(self.Lc, R)
-        )
+        return jnp.exp(-kappa * r)[:, None] * hankel_jax(self.Lc, q * r)[:, self._Lof()] * ylm_jax(self.Lc, R)
 
     def _operator(self, p):
         return self._assemble(
@@ -181,7 +187,10 @@ class JaxPED:
 
     def _make_ms_solve(self, auto_free_gpu: bool = True):
         K, J = np.asarray(self.K), np.asarray(self.J)
-        chunks = [(K[i : i + self.pair_chunk], J[i : i + self.pair_chunk]) for i in range(0, len(K), self.pair_chunk)]
+        chunks = [
+            (K[i : i + self.pair_chunk], J[i : i + self.pair_chunk])
+            for i in range(0, len(K), self.pair_chunk)
+        ]
 
         mixed = self.precision in ("mixed", "gpu")
         on_gpu = self.precision == "gpu"
@@ -205,7 +214,9 @@ class JaxPED:
                     return X32.astype(complex)
 
             else:
-                lo = lambda Z: jax.scipy.linalg.lu_solve(lu, Z.astype(jnp.complex64), trans=trans).astype(complex)
+                lo = lambda Z: jax.scipy.linalg.lu_solve(lu, Z.astype(jnp.complex64), trans=trans).astype(
+                    complex
+                )
             X = lo(rhs)
             body = lambda _, Z: Z + lo(rhs - self._apply(Phi, t, Z, trans))
             return jax.lax.fori_loop(0, self.n_refine, body, X)
@@ -326,9 +337,7 @@ class JaxPED:
         Dv = (w[:, :, None] * Yd[:, None, :]).reshape(n_dir, -1)[:, self.valid]
         from ..observables.ped import _emitter_factor_jax
 
-        t_abs = _emitter_factor_jax(
-            (p["t_re"][0] + 1j * p["t_im"][0])[self.lcol], self.rad_convention
-        )
+        t_abs = _emitter_factor_jax((p["t_re"][0] + 1j * p["t_im"][0])[self.lcol], self.rad_convention)
         Acoef = (Dv @ X) * t_abs[None, :]
         Mdip = p.get("Mdip", self.Mdip)
         f = jnp.einsum("demc,dc->dem", Mdip, Acoef)

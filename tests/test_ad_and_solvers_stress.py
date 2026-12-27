@@ -1,4 +1,5 @@
 """4-solver parity stress tests, full AD-vs-FD checks, GMRES honesty, and invalid-input guards."""
+
 from __future__ import annotations
 
 import os
@@ -27,15 +28,26 @@ def _has_cuda() -> bool:
         return False
 
 
-def _stress_setup(rad_conv: str = "exact", li: int = 2, d3: float = 0.02, use_dw: bool = True,
-                  complex_rad: bool = True, lmax_val: int = 4, lmax_arr=None, pos=None):
+def _stress_setup(
+    rad_conv: str = "exact",
+    li: int = 2,
+    d3: float = 0.02,
+    use_dw: bool = True,
+    complex_rad: bool = True,
+    lmax_val: int = 4,
+    lmax_arr=None,
+    pos=None,
+):
     if pos is None:
-        pos = np.array([
-            [0.0, 0.0, 0.0],
-            [1.65, -0.55, 1.85],
-            [-1.50, 1.25, 1.95],
-            [0.40, 1.75, -1.55],
-        ], dtype=float)
+        pos = np.array(
+            [
+                [0.0, 0.0, 0.0],
+                [1.65, -0.55, 1.85],
+                [-1.50, 1.25, 1.95],
+                [0.40, 1.75, -1.55],
+            ],
+            dtype=float,
+        )
     deltas = np.array([0.42, -0.98, 0.65, d3, 0.29, 0.14])[: lmax_val + 1]
     t0 = tl_from_delta(deltas)
     t1 = tl_from_delta(np.array([-0.28, 0.72, 1.05, -0.51, 0.33, 0.12])[: lmax_val + 1])
@@ -67,18 +79,27 @@ def _stress_setup(rad_conv: str = "exact", li: int = 2, d3: float = 0.02, use_dw
 
 
 @pytest.mark.parametrize("rad_conv", ["phagen", "exact"])
-@pytest.mark.parametrize("solver", [
-    "gmres",
-    pytest.param("gpu_lu", marks=pytest.mark.skipif(
-        not (_has_cuda() and __import__("jaxspec.algorithms.lu_gpu", fromlist=["lib_path"]).lib_path().exists()),
-        reason="No CUDA GPU or libdmsgpu.so not built",
-    )),
-    pytest.param("gmres_gpu", marks=pytest.mark.skipif(not _has_cuda(), reason="No CUDA GPU")),
-])
+@pytest.mark.parametrize(
+    "solver",
+    [
+        "gmres",
+        pytest.param(
+            "gpu_lu",
+            marks=pytest.mark.skipif(
+                not (
+                    _has_cuda()
+                    and __import__("jaxspec.algorithms.lu_gpu", fromlist=["lib_path"]).lib_path().exists()
+                ),
+                reason="No CUDA GPU or libdmsgpu.so not built",
+            ),
+        ),
+        pytest.param("gmres_gpu", marks=pytest.mark.skipif(not _has_cuda(), reason="No CUDA GPU")),
+    ],
+)
 def test_4solver_parity_forward_and_grad_stress(rad_conv, solver):
     """All 4 solvers agree on forward and pos gradient with li=2, complex rad, DW, surface, and d3=0.02."""
     setup = _stress_setup(rad_conv=rad_conv, li=2, d3=0.02, use_dw=True, complex_rad=True)
-    loss = lambda I, _p: jnp.sum(I ** 2)
+    loss = lambda I, _p: jnp.sum(I**2)
 
     m_lu = UnifiedPED(setup, solver="lu", damping="complex")
     I_lu = m_lu.forward()
@@ -124,7 +145,10 @@ def test_ad_vs_central_fd_all_params_exact_conv(li):
             _, g = vg(p)
             for key in ("q", "kappa"):
                 v = float(p[key])
-                fd = (eval_loss(dict(p, **{key: jnp.asarray(v + h)})) - eval_loss(dict(p, **{key: jnp.asarray(v - h)}))) / (2 * h)
+                fd = (
+                    eval_loss(dict(p, **{key: jnp.asarray(v + h)}))
+                    - eval_loss(dict(p, **{key: jnp.asarray(v - h)}))
+                ) / (2 * h)
                 ad = float(g[key])
                 rel = abs(ad - fd) / max(1.0, abs(fd))
                 assert rel < 1e-8, f"li={li} d3={d3} param={key}: ad={ad:.6e} fd={fd:.6e} rel={rel:.3e}"
@@ -134,11 +158,17 @@ def test_ad_vs_central_fd_all_params_exact_conv(li):
                 assert np.all(np.isfinite(ad_arr))
                 for idx in np.ndindex(arr.shape):
                     ap, am = arr.copy(), arr.copy()
-                    ap[idx] += h; am[idx] -= h
-                    fd = (eval_loss(dict(p, **{key: jnp.asarray(ap)})) - eval_loss(dict(p, **{key: jnp.asarray(am)}))) / (2 * h)
+                    ap[idx] += h
+                    am[idx] -= h
+                    fd = (
+                        eval_loss(dict(p, **{key: jnp.asarray(ap)}))
+                        - eval_loss(dict(p, **{key: jnp.asarray(am)}))
+                    ) / (2 * h)
                     ad = float(ad_arr[idx])
                     rel = abs(ad - fd) / max(1.0, abs(fd))
-                    assert rel < 1e-8, f"li={li} d3={d3} param={key}[{idx}]: ad={ad:.6e} fd={fd:.6e} rel={rel:.3e}"
+                    assert rel < 1e-8, (
+                        f"li={li} d3={d3} param={key}[{idx}]: ad={ad:.6e} fd={fd:.6e} rel={rel:.3e}"
+                    )
 
 
 def test_gmres_convergence_and_residual_honesty():
@@ -198,7 +228,10 @@ def test_chunked_rtr_forward_and_ad_parity():
     tl = jnp.asarray(np.stack(setup.t))
     pos = jnp.asarray(setup.pos)
     rng = np.random.default_rng(7)
-    x = jnp.asarray(rng.standard_normal((n_at, lmax + 1, 2 * lmax + 1)) + 1j * rng.standard_normal((n_at, lmax + 1, 2 * lmax + 1)))
+    x = jnp.asarray(
+        rng.standard_normal((n_at, lmax + 1, 2 * lmax + 1))
+        + 1j * rng.standard_normal((n_at, lmax + 1, 2 * lmax + 1))
+    )
 
     op_full = RTROperator(lmax, "complex", chunk_size=None)
     op_chk = RTROperator(lmax, "complex", chunk_size=5)

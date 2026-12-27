@@ -10,6 +10,7 @@ with E_F = k_F^2, k_F = (9 pi / 4)^{1/3} / rs, w^2 = (omega_p / E_F)^2 = 4 a rs 
 a = (4 / (9 pi))^{1/3}, x = p / k_F, p^2 = k_F^2 + E - E_Fermi (local momentum).
 The first term alone is the Dirac-Hara exchange.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -19,26 +20,33 @@ from scipy.optimize import brentq
 
 A = (4.0 / (9.0 * np.pi)) ** (1.0 / 3.0)
 OT = 1.0 / 3.0
-ETA2 = 1e-6          # small broadening of the plasmon-pole denominators
+ETA2 = 1e-6  # small broadening of the plasmon-pole denominators
 
 
 def _f1(y, xk, wp2, e):
-    yi = 1.0 / y; yi2 = yi * yi
+    yi = 1.0 / y
+    yi2 = yi * yi
     wq = np.sqrt(wp2 + OT * yi2 + (0.5 * yi2) ** 2)
-    t1 = 0.5 * (xk + yi) ** 2 - e + wq; t2 = 0.5 * (xk - yi) ** 2 - e + wq
+    t1 = 0.5 * (xk + yi) ** 2 - e + wq
+    t2 = 0.5 * (xk - yi) ** 2 - e + wq
     return 0.5 * np.log((t1 * t1 + ETA2) / (t2 * t2 + ETA2)) * yi / wq
 
 
 def _f2(q, xk, wp2, e):
     wq = np.sqrt(wp2 + OT * q * q + (0.5 * q * q) ** 2)
-    t1 = 0.5 - e - wq; t2 = 0.5 * (xk - q) ** 2 - e - wq
-    t3 = t2 + 2.0 * wq; t4 = 0.5 - e + wq
-    return 0.5 * np.log((t1 * t1 + ETA2) * (t3 * t3 + ETA2) / ((t2 * t2 + ETA2) * (t4 * t4 + ETA2))) / (wq * q)
+    t1 = 0.5 - e - wq
+    t2 = 0.5 * (xk - q) ** 2 - e - wq
+    t3 = t2 + 2.0 * wq
+    t4 = 0.5 - e + wq
+    return (
+        0.5 * np.log((t1 * t1 + ETA2) * (t3 * t3 + ETA2) / ((t2 * t2 + ETA2) * (t4 * t4 + ETA2))) / (wq * q)
+    )
 
 
 def _f3(q, xk, wp2, e):
     wq = np.sqrt(wp2 + OT * q * q + (0.5 * q * q) ** 2)
-    t1 = 0.5 * (xk + q) ** 2 - e + wq; t2 = 0.5 * (xk - q) ** 2 - e + wq
+    t1 = 0.5 * (xk + q) ** 2 - e + wq
+    t2 = 0.5 * (xk - q) ** 2 - e + wq
     return 0.5 * np.log((t1 * t1 + ETA2) / (t2 * t2 + ETA2)) / (wq * q)
 
 
@@ -71,23 +79,45 @@ def sigma_hl(rs: float, ekin: float, part: str = "hl") -> float:
         return -ef * vedx
     args = (xk, wp2, e)
     w = lambda q: _wq(q, wp2)
-    t2 = [lambda q: 0.5 - e - w(q), lambda q: 0.5 * (xk - q) ** 2 - e - w(q),
-          lambda q: 0.5 * (xk - q) ** 2 - e + w(q), lambda q: 0.5 - e + w(q)]
+    t2 = [
+        lambda q: 0.5 - e - w(q),
+        lambda q: 0.5 * (xk - q) ** 2 - e - w(q),
+        lambda q: 0.5 * (xk - q) ** 2 - e + w(q),
+        lambda q: 0.5 - e + w(q),
+    ]
     t3 = [lambda q: 0.5 * (xk + q) ** 2 - e + w(q), lambda q: 0.5 * (xk - q) ** 2 - e + w(q)]
     t1 = [lambda y: 0.5 * (xk + 1 / y) ** 2 - e + w(1 / y), lambda y: 0.5 * (xk - 1 / y) ** 2 - e + w(1 / y)]
     a2, b2 = xk - 1.0, xk + 1.0
     i2 = quad(
-        _f2, a2, b2, args=args, points=_breakpoints(t2, a2, b2) or None,
-        limit=800, epsabs=1e-13, epsrel=1e-11,
+        _f2,
+        a2,
+        b2,
+        args=args,
+        points=_breakpoints(t2, a2, b2) or None,
+        limit=800,
+        epsabs=1e-13,
+        epsrel=1e-11,
     )[0]
     i3 = quad(
-        _f3, 1e-300, b2, args=args, points=_breakpoints(t3, 1e-12, b2) or None,
-        limit=800, epsabs=1e-13, epsrel=1e-11,
+        _f3,
+        1e-300,
+        b2,
+        args=args,
+        points=_breakpoints(t3, 1e-12, b2) or None,
+        limit=800,
+        epsabs=1e-13,
+        epsrel=1e-11,
     )[0]
     b1 = 1.0 / (xk + 1.0)
     i1 = quad(
-        _f1, 1e-300, b1, args=args, points=_breakpoints(t1, 1e-12, b1) or None,
-        limit=800, epsabs=1e-13, epsrel=1e-11,
+        _f1,
+        1e-300,
+        b1,
+        args=args,
+        points=_breakpoints(t1, 1e-12, b1) or None,
+        limit=800,
+        epsabs=1e-13,
+        epsrel=1e-11,
     )[0]
     vsex = 0.75 * wp2**2 / xk * i2
     vch = 0.75 * wp2**2 / xk * (i3 + i1)

@@ -1,4 +1,5 @@
 """Regression tests covering every v0.4.1 audit fix."""
+
 from __future__ import annotations
 
 import jax
@@ -47,11 +48,19 @@ def test_import_jaxspec_does_not_force_agg():
 
     import jaxspec
 
-    pyproject_ver = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text())["project"]["version"]
+    pyproject_ver = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text())[
+        "project"
+    ]["version"]
     assert jaxspec.__version__ == pyproject_ver
     # Confirm top-level exports exist
-    for name in ("UnifiedPhD", "pair_distance_prior", "fisher_eigenspectrum",
-                 "gaussian_angular_broaden", "snell_refract_jax", "check_mt_step"):
+    for name in (
+        "UnifiedPhD",
+        "pair_distance_prior",
+        "fisher_eigenspectrum",
+        "gaussian_angular_broaden",
+        "snell_refract_jax",
+        "check_mt_step",
+    ):
         assert hasattr(jaxspec, name)
     # Backend must not be forcibly mutated on fresh import check
     assert isinstance(matplotlib.get_backend(), str)
@@ -94,9 +103,15 @@ def test_unified_phd_gmres_and_gu_fd():
     setup = _mini_setup(n_atoms=2, u_arr=np.array([0.0, 0.008]))
     t0 = setup.t[0]
     phd = UnifiedPhD(
-        setup, k0_arr=[5.2, 5.8], tl_arr=[np.tile(t0, (2, 1))] * 2,
-        solver="gmres", imfp_base=8.0, imfp_arr=[7.0, 9.0],
-        th_out_deg=[0.0, 25.0, 45.0], ph_out_deg=[0.0, 0.0, 0.0], tol=1e-10,
+        setup,
+        k0_arr=[5.2, 5.8],
+        tl_arr=[np.tile(t0, (2, 1))] * 2,
+        solver="gmres",
+        imfp_base=8.0,
+        imfp_arr=[7.0, 9.0],
+        th_out_deg=[0.0, 25.0, 45.0],
+        ph_out_deg=[0.0, 0.0, 0.0],
+        tol=1e-10,
     )
     chi0 = phd.chi(setup.pos, 10.0, 1.0, 0.008)
     assert chi0.shape == (2, 3) and np.all(np.isfinite(chi0))
@@ -157,7 +172,9 @@ def test_layers_edac_plots_and_sr_dipole(tmp_path):
     # LM handles zero-diag / exact fit gracefully
     x = jnp.array([0.0, 1.0, 2.0])
     y = jnp.array([1.0, 3.0, 5.0])
-    p_fit, cov, chi2_red, _ = levenberg_marquardt(lambda p: p[0] * x + p[1], [0.5, 0.2], y, jnp.ones_like(y), log=lambda *_: None)
+    p_fit, cov, chi2_red, _ = levenberg_marquardt(
+        lambda p: p[0] * x + p[1], [0.5, 0.2], y, jnp.ones_like(y), log=lambda *_: None
+    )
     assert np.allclose(p_fit, [2.0, 1.0], atol=1e-5) and np.all(np.isfinite(cov)) and chi2_red < 1e-8
 
     # SR radial dipole integral finite & close to NR for light element (Z=6)
@@ -165,8 +182,12 @@ def test_layers_edac_plots_and_sr_dipole(tmp_path):
     P_core = r_grid * np.exp(-3.0 * r_grid)
     P_core /= np.sqrt(np.trapezoid(P_core**2, r_grid))
     rv = lambda r: -12.0 * np.exp(-r)
-    r_nr, _ = radial_dipole_integral(r_grid, P_core, rv, 2.0, 10.0, float(np.sqrt(10.0)), 1, 6.0, relativistic=False)
-    r_sr, _ = radial_dipole_integral(r_grid, P_core, rv, 2.0, 10.0, float(np.sqrt(10.0)), 1, 6.0, relativistic=True)
+    r_nr, _ = radial_dipole_integral(
+        r_grid, P_core, rv, 2.0, 10.0, float(np.sqrt(10.0)), 1, 6.0, relativistic=False
+    )
+    r_sr, _ = radial_dipole_integral(
+        r_grid, P_core, rv, 2.0, 10.0, float(np.sqrt(10.0)), 1, 6.0, relativistic=True
+    )
     assert np.isfinite(r_nr) and np.isfinite(r_sr) and abs(r_nr - r_sr) / max(abs(r_nr), 1e-12) < 0.05
 
 

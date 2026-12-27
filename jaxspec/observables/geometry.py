@@ -1,4 +1,5 @@
 """Detector grids, polarizations, symmetry-domain rotations, and multi-emitter averaging."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -17,8 +18,14 @@ def polarizations(light, ipol: int = 0):
     return (e1 if ipol > 0 else e2)[..., None, :]
 
 
-def theta_scan_geometry(theta_deg, phi_deg: float = 0.0, thlum_deg: float = -55.0,
-                        vint: float = 0.0, ekin: float | None = None, deg: float = np.pi / 180):
+def theta_scan_geometry(
+    theta_deg,
+    phi_deg: float = 0.0,
+    thlum_deg: float = -55.0,
+    vint: float = 0.0,
+    ekin: float | None = None,
+    deg: float = np.pi / 180,
+):
     """Detector (internal) and light directions for a polar scan with IMOD = 1."""
     th = np.asarray(theta_deg, float) * deg
     ph = phi_deg * deg
@@ -45,8 +52,9 @@ def theta_scan_eps_sets(theta_deg, phi_deg: float = 0.0, th_light_deg: float = -
     return kdir, np.stack([eps1, eps2], axis=1)
 
 
-def movable_cluster_geometry(theta_deg, phi_deg, beta_deg: float = 55.0,
-                             v0_ev: float = 0.0, e_kin_ev: float = 500.0):
+def movable_cluster_geometry(
+    theta_deg, phi_deg, beta_deg: float = 55.0, v0_ev: float = 0.0, e_kin_ev: float = 500.0
+):
     """EDAC ``movable cluster`` geometry (``edac.cpp:2386-2392, 10793, 13252``).
 
     Returns ``(dirs[nd,3], pols[nd,2,3], transmission[nd])`` for a fixed angle
@@ -67,17 +75,21 @@ def movable_cluster_geometry(theta_deg, phi_deg, beta_deg: float = 55.0,
     else:
         th_int = th_out
         trans = np.ones_like(th_out)
-    dirs = np.column_stack([
-        np.sin(th_int) * np.cos(ph),
-        np.sin(th_int) * np.sin(ph),
-        np.cos(th_int),
-    ])
+    dirs = np.column_stack(
+        [
+            np.sin(th_int) * np.cos(ph),
+            np.sin(th_int) * np.sin(ph),
+            np.cos(th_int),
+        ]
+    )
     e_th = th_out - np.radians(beta_deg)
-    e1 = np.column_stack([
-        np.cos(e_th) * np.cos(ph),
-        np.cos(e_th) * np.sin(ph),
-        -np.sin(e_th),
-    ])
+    e1 = np.column_stack(
+        [
+            np.cos(e_th) * np.cos(ph),
+            np.cos(e_th) * np.sin(ph),
+            -np.sin(e_th),
+        ]
+    )
     e2 = np.column_stack([np.sin(ph), -np.cos(ph), np.zeros_like(ph)])
     return dirs, np.stack([e1, e2], axis=1), trans
 

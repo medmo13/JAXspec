@@ -1,4 +1,5 @@
 """Structure fit of layer relaxations and inner potential with exact derivatives."""
+
 from __future__ import annotations
 
 import jax
@@ -50,8 +51,18 @@ def poisson_data(curves_true, counts, rng):
     return np.concatenate(out), np.concatenate(sig)
 
 
-def levenberg_marquardt(fun, p0, y, sig, max_iter: int = 20, tol: float = 1e-7, xtol: float = 1e-6,
-                        lam: float = 1e-3, log=print, bounds=None):
+def levenberg_marquardt(
+    fun,
+    p0,
+    y,
+    sig,
+    max_iter: int = 20,
+    tol: float = 1e-7,
+    xtol: float = 1e-6,
+    lam: float = 1e-3,
+    log=print,
+    bounds=None,
+):
     """Minimize sum(((fun(p) - y)/sig)^2) using exact JAX forward-mode Jacobians."""
     res = jax.jit(lambda p: (fun(p) - y) / sig)
     jac = jax.jit(jax.jacfwd(lambda p: (fun(p) - y) / sig))

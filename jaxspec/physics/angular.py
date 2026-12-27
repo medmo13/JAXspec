@@ -5,6 +5,7 @@ Basis order inside one atom (MsSpec convention):
 Spherical harmonics use the Condon-Shortley phase (Y_{l,-m} = (-1)^m conj(Y_lm)),
 matching scipy's sph_harm_y.
 """
+
 from __future__ import annotations
 
 from fractions import Fraction

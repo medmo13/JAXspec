@@ -1,4 +1,5 @@
 """Gradient-based and multi-start optimizers for JAXspec inverse problems."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -7,7 +8,9 @@ from scipy.optimize import minimize
 from .layers import levenberg_marquardt
 
 
-def minimize_lbfgs(value_and_grad_fn, x0, bounds=None, maxiter: int = 100, ftol: float = 1e-12, gtol: float = 1e-8):
+def minimize_lbfgs(
+    value_and_grad_fn, x0, bounds=None, maxiter: int = 100, ftol: float = 1e-12, gtol: float = 1e-8
+):
     """Run SciPy L-BFGS-B using an exact ``x -> (float_loss, np_grad)`` callable."""
     x0 = np.asarray(x0, dtype=np.float64)
 

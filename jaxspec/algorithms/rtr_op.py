@@ -3,6 +3,7 @@
 Layout of a vector: x[atom, l, m + lmax], zero for |m| > l.
 Cost per pair: O(lmax^3) instead of O(lmax^4).
 """
+
 from __future__ import annotations
 
 from functools import cache
@@ -84,8 +85,9 @@ class RTROperator:
     ``A`` in ``jax.lax.scan`` chunks (with ``jax.checkpoint`` for low-memory VJP).
     """
 
-    def __init__(self, lmax: int, damping: str = "complex", rc=None, width: float = 1.0,
-                 chunk_size: int | None = None):
+    def __init__(
+        self, lmax: int, damping: str = "complex", rc=None, width: float = 1.0, chunk_size: int | None = None
+    ):
         self.lmax = lmax
         self.damping = damping
         self.rc = rc

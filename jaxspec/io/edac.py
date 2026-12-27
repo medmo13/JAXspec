@@ -1,4 +1,5 @@
 """Minimal EDAC text scan/cluster loaders for cross-code validation (Sprint 2)."""
+
 from __future__ import annotations
 
 from pathlib import Path

@@ -1,4 +1,5 @@
 """Unit tests for v0.7.0 physics, observables, and inverse upgrades."""
+
 from __future__ import annotations
 
 import jax
@@ -23,6 +24,7 @@ jax.config.update("jax_enable_x64", True)
 
 def test_scalar_relativistic_nr_limit_and_heavy_z():
     """Koelling-Harmon SR matches NR as c -> inf and shifts Au (Z=79) far more than C (Z=6)."""
+
     def yukawa_pot(Z):
         return lambda r: -2.0 * Z * np.exp(-1.1 * r)
 
@@ -67,7 +69,9 @@ def test_differentiable_angular_broadening_and_snell():
     # Snell refraction AD vs FD wrt v0_ev
     th_r = jnp.radians(jnp.array([20.0, 45.0, 70.0]))
     ph_r = jnp.radians(jnp.array([0.0, 35.0, 110.0]))
-    loss_s = lambda v0: jnp.sum(snell_refract_jax(th_r, ph_r, v0, 500.0)[0] ** 2 + snell_refract_jax(th_r, ph_r, v0, 500.0)[1])
+    loss_s = lambda v0: jnp.sum(
+        snell_refract_jax(th_r, ph_r, v0, 500.0)[0] ** 2 + snell_refract_jax(th_r, ph_r, v0, 500.0)[1]
+    )
     ad_v = float(jax.grad(loss_s)(12.0))
     fd_v = float((loss_s(12.0 + 1e-4) - loss_s(12.0 - 1e-4)) / 2e-4)
     assert abs(ad_v - fd_v) / max(abs(fd_v), 1e-10) < 1e-6
@@ -114,12 +118,14 @@ def test_fisher_eigenspectrum_radial_vs_transverse():
     # 2 atoms (6 coords): atom 0 along +z (0,0,1), atom 1 along +x (1,0,0)
     r_hat = np.array([[0.0, 0.0, 1.0], [1.0, 0.0, 0.0]])
     # Stiffest mode along x of atom 0 (transverse), softest along z of atom 0 (radial)
-    J = np.array([
-        [100.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-        [0.0, 20.0, 0.0, 0.0, 0.0, 0.0],
-        [0.0, 0.0, 0.1, 0.0, 0.0, 0.0],
-        [0.0, 0.0, 0.0, 0.0, 50.0, 0.0],
-    ])
+    J = np.array(
+        [
+            [100.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            [0.0, 20.0, 0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.1, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0, 50.0, 0.0],
+        ]
+    )
     sp = fisher_eigenspectrum(J, sigma=1.0, r_hat=r_hat, rank_tol=1e-3)
     assert sp["eff_rank"] == 3  # 100^2, 50^2, 20^2 are > 1e-3 * 100^2
     assert abs(sp["sigma_stiff"] - 0.01) < 1e-12
@@ -137,9 +143,18 @@ def test_unified_phd_forward_and_ad():
     dirs = np.array([[0.0, 0.0, 1.0], [0.2, 0.0, np.sqrt(0.96)]])
     pols = np.tile(np.array([[[1.0, 0.0, 0.0]]]), (2, 1, 1))
     setup = PEDSetup(
-        pos=pos, lmax=np.full(3, lmax, int), t=[t0, t0, t0],
-        k=5.0 + 0.06j, li=0, rad=(0.0, 1.0), dirs=dirs, pols=pols,
-        gamma=0.06, z_top=2.2, U=np.array([0.0, 0.005, 0.005]), initl=2,
+        pos=pos,
+        lmax=np.full(3, lmax, int),
+        t=[t0, t0, t0],
+        k=5.0 + 0.06j,
+        li=0,
+        rad=(0.0, 1.0),
+        dirs=dirs,
+        pols=pols,
+        gamma=0.06,
+        z_top=2.2,
+        U=np.array([0.0, 0.005, 0.005]),
+        initl=2,
     )
     phd = UnifiedPhD(setup, k0_arr, tl_arr, solver="lu", damping="complex", imfp_base=8.0)
     chi0 = phd.chi(pos, 5.0, 1.0, 0.005)
@@ -148,11 +163,15 @@ def test_unified_phd_forward_and_ad():
     ct = 2.0 * (chi0 - target)
     gp, gv, gs, gu = phd.pullback(pos, 5.0, 1.0, 0.005, ct)
     h = 1e-6
+
     def loss(p, v, s, u):
         c = phd.chi(p, v, s, u)
         return float(np.sum((c - target) ** 2))
-    fd_z = (loss(pos + np.array([[0, 0, 0], [0, 0, h], [0, 0, 0]]), 5.0, 1.0, 0.005)
-            - loss(pos - np.array([[0, 0, 0], [0, 0, h], [0, 0, 0]]), 5.0, 1.0, 0.005)) / (2.0 * h)
+
+    fd_z = (
+        loss(pos + np.array([[0, 0, 0], [0, 0, h], [0, 0, 0]]), 5.0, 1.0, 0.005)
+        - loss(pos - np.array([[0, 0, 0], [0, 0, h], [0, 0, 0]]), 5.0, 1.0, 0.005)
+    ) / (2.0 * h)
     fd_v = (loss(pos, 5.0 + h, 1.0, 0.005) - loss(pos, 5.0 - h, 1.0, 0.005)) / (2.0 * h)
     fd_s = (loss(pos, 5.0, 1.0 + h, 0.005) - loss(pos, 5.0, 1.0 - h, 0.005)) / (2.0 * h)
     assert abs(gp[1, 2] - fd_z) / max(abs(fd_z), 1e-10) < 1e-6

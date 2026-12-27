@@ -14,6 +14,7 @@ xalpha=0 gives the plain V_C + Sigma_HL.
 Interstitial: volume averages of the superposed V_C and density over the part
 of the outer sphere not covered by muffin tins (Monte Carlo, fixed seed).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -30,6 +31,7 @@ BOHR = 0.529177210903
 @dataclass
 class AtomicFunctions:
     """rho(r) [e/bohr^3] and V_C(r) [Ry] of a free atom, with the F integrals."""
+
     Z: float
     r: np.ndarray
     rho: np.ndarray
@@ -38,11 +40,13 @@ class AtomicFunctions:
     def __post_init__(self):
         lr = np.log(self.r)
         x = lr
+
         # int_0^s f t dt on the log grid: dt = t dx
         def cum(f):
             g = f * self.r**2
             c = np.concatenate([[0.0], np.cumsum(0.5 * (g[1:] + g[:-1]) * np.diff(x))])
-            return c + g[0] / 2.0          # small-r tail ~ g(r0) / 2 (f t^2 ~ t^2 or t)
+            return c + g[0] / 2.0  # small-r tail ~ g(r0) / 2 (f t^2 ~ t^2 or t)
+
         self.F_rho = CubicSpline(lr, cum(self.rho))
         self.F_vc = CubicSpline(lr, cum(self.vc))
         self.s_rho = CubicSpline(lr, np.log(np.maximum(self.rho, 1e-300)))
@@ -64,9 +68,11 @@ class AtomicFunctions:
         r = np.asarray(r, float)
         lr = np.log(np.clip(r, self.r[0], self.rmax))
         if which == "rho":
-            v = np.exp(self.s_rho(lr)); v[r > self.rmax] = 0.0
+            v = np.exp(self.s_rho(lr))
+            v[r > self.rmax] = 0.0
             return v
-        v = self.s_rvc(lr) / r; v[r > self.rmax] = 0.0
+        v = self.s_rvc(lr) / r
+        v[r > self.rmax] = 0.0
         return v
 
     def avg(self, which, r, d):
@@ -83,22 +89,22 @@ def atomic_functions(Z: int, config: str, n_int=3000, r_max=60.0) -> AtomicFunct
     q = h * (np.cumsum(res.n_x) - 0.5 * res.n_x)
     outer = h * (np.cumsum((res.n_x / r)[::-1])[::-1] - 0.5 * res.n_x / r)
     VH = q / r + outer
-    vc = 2.0 * (-Z / r + VH)               # Hartree -> Rydberg
+    vc = 2.0 * (-Z / r + VH)  # Hartree -> Rydberg
     return AtomicFunctions(Z, r, rho, vc)
 
 
 @dataclass
 class MTCluster:
-    pos: np.ndarray            # [N, 3] bohr
-    Z: np.ndarray              # [N]
-    funcs: list                # AtomicFunctions per atom
+    pos: np.ndarray  # [N, 3] bohr
+    Z: np.ndarray  # [N]
+    funcs: list  # AtomicFunctions per atom
     r_norman: np.ndarray | None
     r_mt: np.ndarray | None
     vc_int: float
     rs_int: float
     outer_center: np.ndarray | None
     outer_radius: float
-    x13_int: float = 0.0       # interstitial average of (3 rho / 8 pi)^(1/3)
+    x13_int: float = 0.0  # interstitial average of (3 rho / 8 pi)^(1/3)
 
     def density(self, i, r):
         out = self.funcs[i].own("rho", r)
@@ -193,9 +199,10 @@ def build_cluster(pos_bohr, Z, funcs, n_mc=200_000, seed=0) -> MTCluster:
     Rout = float(np.max(np.linalg.norm(pos - c, axis=1) + rmt))
     # interstitial averages (Monte Carlo inside the outer sphere, outside all MT spheres)
     rng = np.random.default_rng(seed)
-    u = rng.normal(size=(n_mc, 3)); u /= np.linalg.norm(u, axis=1)[:, None]
+    u = rng.normal(size=(n_mc, 3))
+    u /= np.linalg.norm(u, axis=1)[:, None]
     p = c + u * (Rout * rng.random(n_mc) ** (1 / 3))[:, None]
-    dist = np.linalg.norm(p[:, None, :] - pos[None], axis=2)          # [n_mc, N]
+    dist = np.linalg.norm(p[:, None, :] - pos[None], axis=2)  # [n_mc, N]
     keep = np.all(dist > rmt[None], axis=1)
     if not np.any(keep):
         # Fallback: sample shell just outside outer muffin-tin radii
@@ -221,11 +228,13 @@ def interstitial_energy(cl: MTCluster, E: float, xalpha=0.0, xc: str = "hl"):
     if xc == "vbh":
         return ef, v0 + vbh_xc(cl.rs_int)
     from .xc import sigma_hl
+
     return ef, v0 + sigma_hl(cl.rs_int, E - ef)
 
 
-def check_mt_step(cl: MTCluster, E: float, xalpha: float = 0.0, xc: str = "hl", atom_idx: int = 0,
-                  threshold_ev: float = 5.0) -> dict:
+def check_mt_step(
+    cl: MTCluster, E: float, xalpha: float = 0.0, xc: str = "hl", atom_idx: int = 0, threshold_ev: float = 5.0
+) -> dict:
     """Diagnose the muffin-tin boundary step ``V_i(R_mt) - V_con`` in eV.
 
     On 2D layered crystals or open surfaces, vacuum inside the Monte Carlo interstitial
@@ -237,6 +246,7 @@ def check_mt_step(cl: MTCluster, E: float, xalpha: float = 0.0, xc: str = "hl", 
     sig = None
     if xc == "hl":
         from .xc import SigmaTable
+
         sig = SigmaTable(E, ef, n=220)
     assert cl.r_mt is not None
     r_mt = np.array([float(cl.r_mt[atom_idx])], dtype=float)

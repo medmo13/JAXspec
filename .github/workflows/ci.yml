@@ -10,34 +10,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.12"
-      - name: Run Ruff lint check
+          enable-cache: true
+      - name: Run Ruff lint and format check
         run: |
-          pip install "ruff>=0.8"
-          ruff check jaxspec tests
+          uvx ruff check jaxspec tests
+          uvx ruff format --check jaxspec tests
 
   test-cpu:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.12"
-      - name: Install JAXspec (CPU)
-        run: pip install -e ".[ase,plot,test]"
+          enable-cache: true
+      - name: Install JAXspec (CPU, locked)
+        run: uv sync --locked --extra ase --extra plot --extra test --extra dev
       - name: Run Pyright typecheck (basic)
-        run: |
-          pip install "pyright>=1.1"
-          pyright jaxspec
+        run: uv run pyright jaxspec
       - name: Run CPU test suite
         env:
           CUDA_VISIBLE_DEVICES: ""
           JAX_PLATFORMS: "cpu"
           OPENBLAS_NUM_THREADS: "2"
           OMP_NUM_THREADS: "2"
-        run: pytest -q
+        run: uv run pytest -q
       - name: Smoke-test examples (CPU)
         env:
           CUDA_VISIBLE_DEVICES: ""
@@ -45,7 +43,7 @@ jobs:
           OPENBLAS_NUM_THREADS: "2"
           OMP_NUM_THREADS: "2"
         run: |
-          python examples/01_forward_4solvers.py
-          python examples/02_inverse_ad_fit.py
-          python examples/03_real_data_blg_demo.py
-          python examples/04_v04_features_demo.py
+          uv run python examples/01_forward_4solvers.py
+          uv run python examples/02_inverse_ad_fit.py
+          uv run python examples/03_real_data_blg_demo.py
+          uv run python examples/04_v04_features_demo.py

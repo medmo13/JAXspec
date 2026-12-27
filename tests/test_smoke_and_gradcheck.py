@@ -24,7 +24,9 @@ from jaxspec.observables.geometry import theta_scan_eps_sets
 
 jax.config.update("jax_enable_x64", True)
 
-MSSPEC_CASES = Path(os.environ.get("JAXSPEC_MSSPEC_CASES", str(Path(__file__).resolve().parents[1] / "cases")))
+MSSPEC_CASES = Path(
+    os.environ.get("JAXSPEC_MSSPEC_CASES", str(Path(__file__).resolve().parents[1] / "cases"))
+)
 CASE_NAME = "cu001_s"
 
 
@@ -43,8 +45,10 @@ def _make_small_cluster(lmax=3):
     rng = np.random.default_rng(7)
     tl_row = (0.04 + 0.06j) * (0.45 ** np.arange(lmax + 1))
     tl = np.tile(tl_row, (len(pos), 1))
-    tl += 0.002 * (rng.normal(size=tl.shape) + 1j * rng.normal(size=tl.shape)) * (
-        0.5 ** np.arange(lmax + 1)[None, :]
+    tl += (
+        0.002
+        * (rng.normal(size=tl.shape) + 1j * rng.normal(size=tl.shape))
+        * (0.5 ** np.arange(lmax + 1)[None, :])
     )
     k = 2.5 + 0.12j
     theta_deg = np.array([-30.0, -10.0, 0.0, 15.0, 35.0])
@@ -243,10 +247,7 @@ class TestJAXspec(unittest.TestCase):
 
         rel = np.max(np.abs(I_jax - I_rtr)) / np.max(np.abs(I_jax))
         ratio_spread = np.max(np.abs(I_jax / I_rtr - 1.0))
-        print(
-            f"[test_04_cross_check_rtrped_vs_jaxped] "
-            f"rel_err={rel:.3e} ratio_spread={ratio_spread:.3e}"
-        )
+        print(f"[test_04_cross_check_rtrped_vs_jaxped] rel_err={rel:.3e} ratio_spread={ratio_spread:.3e}")
         self.assertLess(rel, 1e-12)
 
     def test_05_physics_imports(self):

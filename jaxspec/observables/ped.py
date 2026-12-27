@@ -8,6 +8,7 @@ Contains:
   model with Debye-Waller (``U``, ``surface``, ``rsj``), ``x0`` warm-start, ``M`` preconditioner
   hook, and GMRES convergence diagnostics (``solve_with_info`` / ``last_info``).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -68,20 +69,20 @@ def _emitter_factor_jax(t_l, rad_convention: str):
 
 @dataclass
 class PEDSetup:
-    pos: np.ndarray            # (N, 3) Angstrom, atom 0 = absorber
-    lmax: np.ndarray           # (N,) lmax per atom
-    t: list                    # per atom: complex t_l (operator convention, TL)
-    k: complex                 # VK (Re k = q, Im k = kappa), 1/Angstrom
-    li: int                    # initial-state l
-    rad: tuple                 # (R(li -> li-1), R(li -> li+1))
-    dirs: np.ndarray           # (D, 3) internal detector directions (unit)
-    pols: np.ndarray           # (D, E, 3) real polarization vectors
-    gamma: float = 0.0         # surface attenuation 1/(2 lambda); 0 disables
-    z_top: float = 0.0         # z of the top plane (VAL(1))
-    U: np.ndarray | None = None       # (N,) MSD in DW factor (Angstrom^2); None disables
-    surface: np.ndarray | None = None # (N,) bool, atoms in the surface (anisotropic DW)
+    pos: np.ndarray  # (N, 3) Angstrom, atom 0 = absorber
+    lmax: np.ndarray  # (N,) lmax per atom
+    t: list  # per atom: complex t_l (operator convention, TL)
+    k: complex  # VK (Re k = q, Im k = kappa), 1/Angstrom
+    li: int  # initial-state l
+    rad: tuple  # (R(li -> li-1), R(li -> li+1))
+    dirs: np.ndarray  # (D, 3) internal detector directions (unit)
+    pols: np.ndarray  # (D, E, 3) real polarization vectors
+    gamma: float = 0.0  # surface attenuation 1/(2 lambda); 0 disables
+    z_top: float = 0.0  # z of the top plane (VAL(1))
+    U: np.ndarray | None = None  # (N,) MSD in DW factor (Angstrom^2); None disables
+    surface: np.ndarray | None = None  # (N,) bool, atoms in the surface (anisotropic DW)
     rsj: float = 1.2
-    initl: int = 2             # 2: both l_i -/+ 1 channels
+    initl: int = 2  # 2: both l_i -/+ 1 channels
     rad_convention: str = "phagen"  # "phagen" (R/sin d) or "exact" (raw R, pole-free)
 
     def __post_init__(self):
@@ -105,9 +106,7 @@ class PEDSetup:
             dmin = float(np.min(dist))
             if dmin < 1e-9:
                 i, j = np.unravel_index(int(np.argmin(dist)), dist.shape)
-                raise ValueError(
-                    f"Overlapping atoms detected: |r_{i} - r_{j}| = {dmin:.3e} A < 1e-9 A."
-                )
+                raise ValueError(f"Overlapping atoms detected: |r_{i} - r_{j}| = {dmin:.3e} A < 1e-9 A.")
 
 
 class PED:
@@ -264,7 +263,9 @@ class PED:
         Lam, rho = self._amplitude_adjoint(gI, gIdir)
         gp_w = self._pos_grad_from_weights(rho)
         if want_k:
-            gp_A, (gq_A, gk_A) = contract_pairs(self.basis, pos, self.s.k, self.s.t, Lam, X, want_k=True, damping=self.damping)
+            gp_A, (gq_A, gk_A) = contract_pairs(
+                self.basis, pos, self.s.k, self.s.t, Lam, X, want_k=True, damping=self.damping
+            )
             gq = 2 * np.real(np.sum(rho * wgrad[4]) - gq_A)
             gk = 2 * np.real(np.sum(rho * wgrad[5]) - gk_A)
         else:
@@ -295,7 +296,9 @@ class PED:
             dD = self._Dmatrix(dw)
             df = np.einsum("demc,dc->dem", self.Mdip, ((dD @ X) + (Dmat @ dX)) * self.t_abs[None, :])
             J[:, a] = 2 * np.real(np.sum(np.conj(f) * df, axis=(1, 2)))
-            dfd = np.einsum("demc,dc->dem", self.Mdip, self.Yd[:, self.cols] * dw[:, :1] * self.t_abs[None, :])
+            dfd = np.einsum(
+                "demc,dc->dem", self.Mdip, self.Yd[:, self.cols] * dw[:, :1] * self.t_abs[None, :]
+            )
             Jd[:, a] = 2 * np.real(np.sum(np.conj(fdir) * dfd, axis=(1, 2)))
         return J, Jd
 
@@ -329,9 +332,25 @@ def source_weights(li: int, channels, eps, radial):
     return S
 
 
-def amplitudes_to_intensity(X, pos, iem: int, t0, k: complex, lmax: int, li: int, kdir, eps_sets,
-                            radial, depth, gamma: float, channels=None, U=None, surface=None, rsj: float = 1.2,
-                            rad_convention: str = "phagen"):
+def amplitudes_to_intensity(
+    X,
+    pos,
+    iem: int,
+    t0,
+    k: complex,
+    lmax: int,
+    li: int,
+    kdir,
+    eps_sets,
+    radial,
+    depth,
+    gamma: float,
+    channels=None,
+    U=None,
+    surface=None,
+    rsj: float = 1.2,
+    rad_convention: str = "phagen",
+):
     """Convert scattering solution X[N*nL, nch] to (I_total[nd], I_direct[nd])."""
     N = len(pos)
     nL = (lmax + 1) ** 2
@@ -348,8 +367,11 @@ def amplitudes_to_intensity(X, pos, iem: int, t0, k: complex, lmax: int, li: int
     w = att * np.exp(-1j * k * (kdir @ Rj.T))
     if U is not None:
         k2 = float(np.real(k) ** 2 + np.imag(k) ** 2)
-        dw = np.asarray(dw_factor_jax(jnp.asarray(kdir), jnp.asarray(pos), iem, k2, jnp.asarray(U),
-                                      surface=surface, rsj=rsj))
+        dw = np.asarray(
+            dw_factor_jax(
+                jnp.asarray(kdir), jnp.asarray(pos), iem, k2, jnp.asarray(U), surface=surface, rsj=rsj
+            )
+        )
         w = w * dw
     D = np.einsum("dj,dl,jlc->dc", w, Yk, Xr)
     Ddir = att[:, iem, None] * Yk[:, LF_idx] * t0_eff[None, :]
@@ -376,10 +398,25 @@ class PEDModel:
     - GMRES convergence diagnostics via ``solve_X_with_info`` (stores ``last_info``).
     """
 
-    def __init__(self, n_atoms: int, iem: int, lmax: int, kdir, eps_sets, li: int, radial,
-                 damping: str = "complex", tol: float = 1e-10, restart: int = 60, maxiter: int = 20,
-                 rc=None, z_surf=None, clip_depth: bool = False, rad_convention: str = "phagen",
-                 chunk_size: int | None = None):
+    def __init__(
+        self,
+        n_atoms: int,
+        iem: int,
+        lmax: int,
+        kdir,
+        eps_sets,
+        li: int,
+        radial,
+        damping: str = "complex",
+        tol: float = 1e-10,
+        restart: int = 60,
+        maxiter: int = 20,
+        rc=None,
+        z_surf=None,
+        clip_depth: bool = False,
+        rad_convention: str = "phagen",
+        chunk_size: int | None = None,
+    ):
         if damping not in ("complex", "msspec"):
             raise ValueError(f"Unknown damping={damping!r}; expected 'complex' or 'msspec'.")
         if li + 1 > lmax:
@@ -397,7 +434,9 @@ class PEDModel:
         self.LF = np.array([lf * lf + lf + mf for lf, mf in self.ch])
         self.kdir = jnp.asarray(kdir)
         self.Yk = jnp.asarray(ylm(lmax, kdir))
-        S = np.stack([source_weights(li, self.ch, eps_sets[:, e, :], radial) for e in range(eps_sets.shape[1])], 1)
+        S = np.stack(
+            [source_weights(li, self.ch, eps_sets[:, e, :], radial) for e in range(eps_sets.shape[1])], 1
+        )
         self.S = jnp.asarray(S)
         B = np.zeros((n_atoms * self.nL, len(self.ch)), complex)
         for c, L in enumerate(self.LF):
@@ -426,9 +465,22 @@ class PEDModel:
         self.last_info = info
         return X, info
 
-    def intensity(self, pos, tl, k, X=None, z_surf=None, kdir=None, gamma=None,
-                  U=None, surface=None, rsj: float = 1.2, x0=None, M=None,
-                  return_direct: bool = False):
+    def intensity(
+        self,
+        pos,
+        tl,
+        k,
+        X=None,
+        z_surf=None,
+        kdir=None,
+        gamma=None,
+        U=None,
+        surface=None,
+        rsj: float = 1.2,
+        x0=None,
+        M=None,
+        return_direct: bool = False,
+    ):
         """I[nd] (or ``(I, I0)`` if ``return_direct=True``) for pos[N,3], t_l[N, lmax+1], complex k.
         Optional Debye-Waller: ``U`` [N], ``surface`` [N], ``rsj`` (scalar).
         Optional GMRES controls: ``x0`` warm-start, ``M`` left preconditioner."""

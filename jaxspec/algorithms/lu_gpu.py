@@ -3,6 +3,7 @@
 Build the shared library (gitignored via *.so):
   make gpu-lib  # auto-detects active GPU compute capability (or pass GPU_ARCH=XX)
 """
+
 from __future__ import annotations
 
 import ctypes
@@ -22,13 +23,17 @@ def _load():
     if _lib is None:
         path = lib_path()
         if not path.exists():
-            raise RuntimeError(
-                f"{path} not found: build it with nvcc (see jaxspec/algorithms/gpu/dmsgpu.cu)"
-            )
+            raise RuntimeError(f"{path} not found: build it with nvcc (see jaxspec/algorithms/gpu/dmsgpu.cu)")
         _lib = ctypes.CDLL(str(path))
         _lib.dms_gpu_error.restype = ctypes.c_char_p
         _lib.dms_gpu_factor.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_int64)]
-        _lib.dms_gpu_solve.argtypes = [ctypes.c_int64, ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p]
+        _lib.dms_gpu_solve.argtypes = [
+            ctypes.c_int64,
+            ctypes.c_int,
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.c_void_p,
+        ]
         _lib.dms_gpu_free.argtypes = [ctypes.c_int64]
     return _lib
 

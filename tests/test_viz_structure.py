@@ -1,4 +1,5 @@
 """Tests for the pure-NumPy studio ray-traced 3D cluster renderer."""
+
 from __future__ import annotations
 
 import matplotlib
@@ -21,11 +22,14 @@ def test_apply_publication_style():
 
 
 def test_raytrace_cluster_outputs_rgb_image():
-    pr = np.array([
-        [0.0, 0.0, 0.0],
-        [1.2, 1.2, 0.5],
-        [-1.2, 1.2, -0.5],
-    ], dtype=np.float32)
+    pr = np.array(
+        [
+            [0.0, 0.0, 0.0],
+            [1.2, 1.2, 0.5],
+            [-1.2, 1.2, -0.5],
+        ],
+        dtype=np.float32,
+    )
     img = raytrace_cluster(
         pr,
         ["emitter", "Cu", "bulk"],
@@ -47,13 +51,15 @@ def test_raytrace_cluster_outputs_rgb_image():
 
 def test_plot_cluster_3d_on_matplotlib_axes():
     assert "emitter" in ELEMENT_MATERIALS and "Cu" in ELEMENT_MATERIALS
-    pos = np.array([
-        [0.0, 0.0, 0.0],
-        [1.28, 1.28, 1.81],
-        [-1.28, 1.28, 1.81],
-        [1.28, -1.28, 1.81],
-        [-1.28, -1.28, 1.81],
-    ])
+    pos = np.array(
+        [
+            [0.0, 0.0, 0.0],
+            [1.28, 1.28, 1.81],
+            [-1.28, 1.28, 1.81],
+            [1.28, -1.28, 1.81],
+            [-1.28, -1.28, 1.81],
+        ]
+    )
     fig, ax = plt.subplots(figsize=(4.0, 3.6))
     try:
         img = plot_cluster_3d(
@@ -95,7 +101,11 @@ def test_plot_cluster_3d_edge_cases():
     finally:
         plt.close(fig)
 
-    empty_img = raytrace_cluster(np.empty((0, 3), dtype=np.float32), [], width_px=40, height_px=40, xlim=(-1, 1), ylim=(-1, 1), ssaa=1)
+    empty_img = raytrace_cluster(
+        np.empty((0, 3), dtype=np.float32), [], width_px=40, height_px=40, xlim=(-1, 1), ylim=(-1, 1), ssaa=1
+    )
     assert empty_img.size == (40, 40)
     with pytest.raises(ValueError):
-        raytrace_cluster(pos.astype(np.float32), ["emitter"], width_px=40, height_px=40, xlim=(-1, 1), ylim=(-1, 1), ssaa=1)
+        raytrace_cluster(
+            pos.astype(np.float32), ["emitter"], width_px=40, height_px=40, xlim=(-1, 1), ylim=(-1, 1), ssaa=1
+        )

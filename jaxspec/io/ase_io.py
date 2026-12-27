@@ -1,4 +1,5 @@
 """ASE integration: construct a centered spherical cluster and PEDSetup directly from ``ase.Atoms``."""
+
 from __future__ import annotations
 
 import numpy as np

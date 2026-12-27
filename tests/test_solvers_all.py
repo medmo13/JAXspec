@@ -35,7 +35,9 @@ from jaxspec.observables.geometry import theta_scan_eps_sets
 
 jax.config.update("jax_enable_x64", True)
 
-MSSPEC_CASES = Path(os.environ.get("JAXSPEC_MSSPEC_CASES", str(Path(__file__).resolve().parents[1] / "cases")))
+MSSPEC_CASES = Path(
+    os.environ.get("JAXSPEC_MSSPEC_CASES", str(Path(__file__).resolve().parents[1] / "cases"))
+)
 
 
 def _has_gpu() -> bool:
@@ -63,8 +65,10 @@ def _make_uniform_cluster(lmax=3, li=1, with_dw=False):
     rng = np.random.default_rng(7)
     tl_row = (0.04 + 0.06j) * (0.45 ** np.arange(lmax + 1))
     tl = np.tile(tl_row, (len(pos), 1))
-    tl += 0.002 * (rng.normal(size=tl.shape) + 1j * rng.normal(size=tl.shape)) * (
-        0.5 ** np.arange(lmax + 1)[None, :]
+    tl += (
+        0.002
+        * (rng.normal(size=tl.shape) + 1j * rng.normal(size=tl.shape))
+        * (0.5 ** np.arange(lmax + 1)[None, :])
     )
     k = 2.5 + 0.12j
     theta_deg = np.array([-30.0, -10.0, 0.0, 15.0, 35.0])
@@ -200,11 +204,17 @@ class TestAllSolvers(unittest.TestCase):
             Rp, Rm = R.copy(), R.copy()
             Rp[:, ax] += h
             Rm[:, ax] -= h
-            fd = (fields(4, Rp, q, kappa, damping="complex") - fields(4, Rm, q, kappa, damping="complex")) / (2 * h)
+            fd = (fields(4, Rp, q, kappa, damping="complex") - fields(4, Rm, q, kappa, damping="complex")) / (
+                2 * h
+            )
             rel = np.max(np.abs(dPhi[ax] - fd)) / np.max(np.abs(fd))
             self.assertLess(rel, 1e-9, f"ladder dPhi/dR[{ax}] rel err={rel:.3e}")
-        fd_q = (fields(4, R, q + h, kappa, damping="complex") - fields(4, R, q - h, kappa, damping="complex")) / (2 * h)
-        fd_k = (fields(4, R, q, kappa + h, damping="complex") - fields(4, R, q, kappa - h, damping="complex")) / (2 * h)
+        fd_q = (
+            fields(4, R, q + h, kappa, damping="complex") - fields(4, R, q - h, kappa, damping="complex")
+        ) / (2 * h)
+        fd_k = (
+            fields(4, R, q, kappa + h, damping="complex") - fields(4, R, q, kappa - h, damping="complex")
+        ) / (2 * h)
         self.assertLess(np.max(np.abs(dq - fd_q)) / np.max(np.abs(fd_q)), 1e-9)
         self.assertLess(np.max(np.abs(dkap - fd_k)) / np.max(np.abs(fd_k)), 1e-9)
 
@@ -221,10 +231,17 @@ class TestAllSolvers(unittest.TestCase):
 
         names = ("pos", "q", "kappa", "t_re")
         _, g_lu = m_lu.value_and_grad(loss_fn, argnames=names)(p_lu)
-        checks = {"pos": ([(0, 2), (1, 0), (4, 2)], 1e-4), "q": ([()], 1e-4), "kappa": ([()], 1e-4), "t_re": ([(0, 0), (4, 2)], 1e-5)}
+        checks = {
+            "pos": ([(0, 2), (1, 0), (4, 2)], 1e-4),
+            "q": ([()], 1e-4),
+            "kappa": ([()], 1e-4),
+            "t_re": ([(0, 0), (4, 2)], 1e-5),
+        }
         for kname, (idxs, step) in checks.items():
             g_arr = np.asarray(g_lu[kname])
-            f_one = lambda x, _k=kname: float(loss_fn(m_lu.forward(dict(p_lu, **{_k: x})), dict(p_lu, **{_k: x})))
+            f_one = lambda x, _k=kname: float(
+                loss_fn(m_lu.forward(dict(p_lu, **{_k: x})), dict(p_lu, **{_k: x}))
+            )
             fds = np.array([_central_fd_richardson(f_one, p_lu[kname], idx, step) for idx in idxs])
             ads = np.array([g_arr[idx] for idx in idxs])
             rel_fd = float(np.max(np.abs(fds - ads)) / np.max(np.abs(g_arr)))
@@ -242,7 +259,10 @@ class TestAllSolvers(unittest.TestCase):
             I = m.forward(p)
             rel_I = float(np.max(np.abs(I - I_lu)) / np.max(np.abs(I_lu)))
             _, g = m.value_and_grad(loss_fn, argnames=("pos",))(p)
-            rel_g = float(np.max(np.abs(np.asarray(g["pos"]) - np.asarray(g_lu["pos"]))) / np.max(np.abs(np.asarray(g_lu["pos"]))))
+            rel_g = float(
+                np.max(np.abs(np.asarray(g["pos"]) - np.asarray(g_lu["pos"])))
+                / np.max(np.abs(np.asarray(g_lu["pos"])))
+            )
             print(f"[test_02c_complex_{sname}] rel_I={rel_I:.3e} rel_g_pos={rel_g:.3e}")
             self.assertLess(rel_I, 1e-12)
             self.assertLess(rel_g, 1e-11)
@@ -331,7 +351,7 @@ class TestAllSolvers(unittest.TestCase):
         self.assertTrue(np.all(np.isfinite(cov)))
         print(
             f"[test_05_layer_fit_lm_smoke] dz_top={p_opt[0]:.6f} (true 0.050000) "
-            f"iters={len(hist)-1} chi2_red={chi2_red:.3e}"
+            f"iters={len(hist) - 1} chi2_red={chi2_red:.3e}"
         )
 
     @pytest.mark.skipif(not HAS_GPU_LU, reason="libdmsgpu.so / CUDA not available")
@@ -358,10 +378,15 @@ class TestAllSolvers(unittest.TestCase):
         v_c, g_c = m_cpu.value_and_grad(loss, argnames=("pos",))(m_cpu.params())
         self.assertEqual(int(lu_gpu.alive()), before)
         rel_v = abs(float(v_g) - float(v_c)) / max(abs(float(v_c)), 1e-30)
-        rel_g = float(np.max(np.abs(np.asarray(g_g["pos"]) - np.asarray(g_c["pos"]))) / np.max(np.abs(np.asarray(g_c["pos"]))))
+        rel_g = float(
+            np.max(np.abs(np.asarray(g_g["pos"]) - np.asarray(g_c["pos"])))
+            / np.max(np.abs(np.asarray(g_c["pos"])))
+        )
         self.assertLess(rel_v, 1e-11)
         self.assertLess(rel_g, 1e-9)
-        print(f"[test_gpu_lu_forward_no_handle_leak] alive={before}->{after}, rel_v={rel_v:.2e}, rel_g={rel_g:.2e}")
+        print(
+            f"[test_gpu_lu_forward_no_handle_leak] alive={before}->{after}, rel_v={rel_v:.2e}, rel_g={rel_g:.2e}"
+        )
 
 
 if __name__ == "__main__":

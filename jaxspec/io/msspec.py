@@ -1,4 +1,5 @@
 """Readers for MsSpec calculation folders and operator dumps."""
+
 from __future__ import annotations
 
 import gzip
@@ -115,7 +116,9 @@ def read_log_geometry(path):
     det, lum, thint = [], [], []
     num = r"(-?\d+\.\d+)"
     for line in Path(path).read_text().splitlines():
-        m = re.search(r"DIRECTION OF THE DETECTOR\s*:\s*\(\s*" + num + r"\s*,\s*" + num + r"\s*,\s*" + num, line)
+        m = re.search(
+            r"DIRECTION OF THE DETECTOR\s*:\s*\(\s*" + num + r"\s*,\s*" + num + r"\s*,\s*" + num, line
+        )
         if m:
             det.append([float(m.group(i)) for i in (1, 2, 3)])
         m = re.search(r"DIRECTION OF THE LIGHT\s*:\s*\(\s*" + num + r"\s*,\s*" + num + r"\s*,\s*" + num, line)
@@ -198,7 +201,9 @@ def load_case(case_dir, exact: bool = True, mfp: float | None = None):
             td = td_ext
         tld = td_ext + spec["thlum"] * deg
         d = np.stack([np.sin(td) * np.cos(ph), np.sin(td) * np.sin(ph), np.full_like(ph, np.cos(td))], -1)
-        light = np.stack([np.sin(tld) * np.cos(ph), np.sin(tld) * np.sin(ph), np.full_like(ph, np.cos(tld))], -1)
+        light = np.stack(
+            [np.sin(tld) * np.cos(ph), np.sin(tld) * np.sin(ph), np.full_like(ph, np.cos(tld))], -1
+        )
     s = PEDSetup(
         pos=pos,
         lmax=lmax,

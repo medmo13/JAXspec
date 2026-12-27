@@ -20,17 +20,34 @@ class TestSprint1Freeze(unittest.TestCase):
         for pkg in ("physics", "algorithms", "observables", "inverse", "io", "viz"):
             self.assertTrue(hasattr(jaxspec, pkg), f"missing top-level namespace {pkg}")
         for sym in (
-            "UnifiedPED", "JaxPED", "RtrPED", "PEDModel", "PhDModel", "LayerFit",
-            "load_case", "from_ase", "make_solver", "SOLVERS", "check_env",
-            "chi", "r_factor", "poisson_nll", "levenberg_marquardt",
+            "UnifiedPED",
+            "JaxPED",
+            "RtrPED",
+            "PEDModel",
+            "PhDModel",
+            "LayerFit",
+            "load_case",
+            "from_ase",
+            "make_solver",
+            "SOLVERS",
+            "check_env",
+            "chi",
+            "r_factor",
+            "poisson_nll",
+            "levenberg_marquardt",
         ):
             self.assertTrue(hasattr(jaxspec, sym), f"missing top-level export {sym}")
 
     def test_02_check_env(self):
         info = check_env(verbose=False)
         for key in (
-            "python", "jax_version", "devices", "libdmsgpu_exists",
-            "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "XLA_PYTHON_CLIENT_PREALLOCATE",
+            "python",
+            "jax_version",
+            "devices",
+            "libdmsgpu_exists",
+            "OPENBLAS_NUM_THREADS",
+            "OMP_NUM_THREADS",
+            "XLA_PYTHON_CLIENT_PREALLOCATE",
         ):
             self.assertIn(key, info)
 
@@ -73,7 +90,9 @@ class TestSprint1Freeze(unittest.TestCase):
         # Explicit z_surf override excludes higher atoms (except emitter if forced)
         z_cut = float(z_vals[-2])
         hemi_cut = from_ase(slab, emitter=i_em, radius=5.6, z_surf=z_cut)
-        self.assertLessEqual(float(np.max(hemi_cut["pos"][:, 2] + slab.get_positions()[i_em, 2])), z_cut + 1e-8)
+        self.assertLessEqual(
+            float(np.max(hemi_cut["pos"][:, 2] + slab.get_positions()[i_em, 2])), z_cut + 1e-8
+        )
 
         # Validation guards
         with self.assertRaises(ValueError):

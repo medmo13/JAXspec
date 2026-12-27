@@ -1,4 +1,4 @@
-.PHONY: gpu-lib lint typecheck test-cpu test-gpu clean
+.PHONY: gpu-lib format lint typecheck test-cpu test-gpu clean
 
 PYTHON ?= python3
 NVCC ?= nvcc
@@ -10,8 +10,12 @@ gpu-lib:
 		jaxspec/algorithms/gpu/dmsgpu.cu -o jaxspec/algorithms/gpu/libdmsgpu.so -lcusolver -lcudart
 	@echo "Built jaxspec/algorithms/gpu/libdmsgpu.so for sm_$(GPU_ARCH)"
 
+format:
+	ruff format jaxspec tests
+
 lint:
 	ruff check jaxspec tests
+	ruff format --check jaxspec tests
 
 typecheck:
 	pyright jaxspec

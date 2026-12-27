@@ -11,6 +11,7 @@ tridiagonal eigenproblem, solved by scipy.linalg.eigh_tridiagonal.
 All grid errors are even powers of h (central differences, trapezoid rule),
 so Richardson extrapolation over h, h/2, h/4 removes the h^2 and h^4 terms.
 """
+
 from __future__ import annotations
 
 import re
@@ -62,11 +63,18 @@ def lda_xc(rho: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     x = np.sqrt(rs)
     X = x * x + _B * x + _C
     at = np.arctan(_Q / (2 * x + _B))
-    ec = _A * (np.log(x * x / X) + 2 * _B / _Q * at
-               - _B * _X0 / _XX0 * (np.log((x - _X0) ** 2 / X) + 2 * (_B + 2 * _X0) / _Q * at))
+    ec = _A * (
+        np.log(x * x / X)
+        + 2 * _B / _Q * at
+        - _B * _X0 / _XX0 * (np.log((x - _X0) ** 2 / X) + 2 * (_B + 2 * _X0) / _Q * at)
+    )
     dat = -2 * _Q / (_Q**2 + (2 * x + _B) ** 2)  # d atan / dx
-    dec = _A * (2 / x - (2 * x + _B) / X + 2 * _B / _Q * dat
-                - _B * _X0 / _XX0 * (2 / (x - _X0) - (2 * x + _B) / X + 2 * (_B + 2 * _X0) / _Q * dat))
+    dec = _A * (
+        2 / x
+        - (2 * x + _B) / X
+        + 2 * _B / _Q * dat
+        - _B * _X0 / _XX0 * (2 / (x - _X0) - (2 * x + _B) / X + 2 * (_B + 2 * _X0) / _Q * dat)
+    )
     vc = ec - x / 6.0 * dec  # v = e - (rs/3) de/drs, rs d/drs = (x/2) d/dx
     return ex + ec, vx + vc
 
@@ -78,10 +86,11 @@ class LogGrid:
 
     Only interior points are stored; the end values are zero.
     """
+
     Z: float
-    n_int: int                      # number of intervals between r_min and r_max
+    n_int: int  # number of intervals between r_min and r_max
     r_max: float = 60.0
-    r_min_scaled: float = 1e-12     # r_min * Z ; wall error ~ 2 Z^2 * this
+    r_min_scaled: float = 1e-12  # r_min * Z ; wall error ~ 2 Z^2 * this
     x: np.ndarray = field(init=False)
     r: np.ndarray = field(init=False)
     h: float = field(init=False)
@@ -113,8 +122,15 @@ def thomas_fermi_potential(Z: float, r: np.ndarray) -> np.ndarray:
     """Start potential: Thomas-Fermi (Esposito fit), tail at least -1/r."""
     b = 0.8853 * Z ** (-1.0 / 3.0)
     t = r / b
-    phi = 1.0 / (1 + 0.02747 * t**0.5 + 1.243 * t - 0.1486 * t**1.5
-                 + 0.2302 * t**2 + 0.007298 * t**2.5 + 0.006944 * t**3)
+    phi = 1.0 / (
+        1
+        + 0.02747 * t**0.5
+        + 1.243 * t
+        - 0.1486 * t**1.5
+        + 0.2302 * t**2
+        + 0.007298 * t**2.5
+        + 0.006944 * t**3
+    )
     return np.minimum(-Z * phi / r, -1.0 / r)
 
 
@@ -126,12 +142,12 @@ class AtomResult:
     h: float
     iterations: int
     residual: float
-    eig: dict                 # '1s' -> eps
-    energies: dict            # Etot, Ekin, Ecoul, Eenuc, Exc
+    eig: dict  # '1s' -> eps
+    energies: dict  # Etot, Ekin, Ecoul, Eenuc, Exc
     r: np.ndarray
-    V: np.ndarray             # converged Kohn-Sham potential
-    n_x: np.ndarray           # radial density per unit x: 4 pi r^3 rho
-    orbitals: dict            # '1s' -> P(r)
+    V: np.ndarray  # converged Kohn-Sham potential
+    n_x: np.ndarray  # radial density per unit x: 4 pi r^3 rho
+    orbitals: dict  # '1s' -> P(r)
 
 
 def _orbital_label(n, l):
@@ -165,17 +181,25 @@ def _density_and_potential(grid: LogGrid, Z, orbs, sol):
     for n, l, f in orbs:
         n_x += f * sol[(n, l)][1] ** 2 / h
     rho = n_x / (4.0 * np.pi * r**3)
-    q = grid.cumulative(n_x)                  # electrons inside r
+    q = grid.cumulative(n_x)  # electrons inside r
     outer = grid.cumulative_from_end(n_x / r)
     VH = q / r + outer
     exc, vxc = lda_xc(rho)
     return n_x, rho, VH, exc, vxc
 
 
-def solve_atom(Z: float, config: str, n_int: int = 2000, r_max: float = 60.0,
-               tol: float = 1e-11, maxiter: int = 2000, mix: float = 0.3,
-               anderson: int = 6, V0: np.ndarray | None = None,
-               verbose: bool = False) -> AtomResult:
+def solve_atom(
+    Z: float,
+    config: str,
+    n_int: int = 2000,
+    r_max: float = 60.0,
+    tol: float = 1e-11,
+    maxiter: int = 2000,
+    mix: float = 0.3,
+    anderson: int = 6,
+    V0: np.ndarray | None = None,
+    verbose: bool = False,
+) -> AtomResult:
     orbs = parse_config(config)
     nelec = sum(f for _, _, f in orbs)
     if abs(nelec - Z) > 1e-12:
@@ -226,9 +250,20 @@ def solve_atom(Z: float, config: str, n_int: int = 2000, r_max: float = 60.0,
     Etot = Ekin + Ecoul + Eenuc + Exc
     eig = {_orbital_label(n, l): sol[(n, l)][0] for n, l, _ in orbs}
     P = {_orbital_label(n, l): sol[(n, l)][1] / np.sqrt(grid.h * r) for n, l, _ in orbs}  # P^2 = z^2/(h r)
-    return AtomResult(Z, config, n_int, grid.h, it, res, eig,
-                      dict(Etot=Etot, Ekin=Ekin, Ecoul=Ecoul, Eenuc=Eenuc, Exc=Exc),
-                      r, Vin, n_x, P)
+    return AtomResult(
+        Z,
+        config,
+        n_int,
+        grid.h,
+        it,
+        res,
+        eig,
+        dict(Etot=Etot, Ekin=Ekin, Ecoul=Ecoul, Eenuc=Eenuc, Exc=Exc),
+        r,
+        Vin,
+        n_x,
+        P,
+    )
 
 
 def richardson(values: list[float]) -> float:

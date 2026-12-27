@@ -10,6 +10,7 @@ Supports:
 Note: ``jax.scipy.sparse.linalg.gmres`` uses ``jax.lax.custom_linear_solve`` so
 reverse-mode AD automatically solves the transposed system ``A^T Lambda = Q``.
 """
+
 from __future__ import annotations
 
 import jax

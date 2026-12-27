@@ -1,4 +1,5 @@
 """Unified solver registry (``lu``, ``gpu_lu``, ``gmres``, ``gmres_gpu``) and environment diagnostics."""
+
 from __future__ import annotations
 
 import os
@@ -66,10 +67,7 @@ def check_env(verbose: bool = True) -> dict:
 def _require_gpu_lu_lib():
     so_path = lu_gpu.lib_path()
     if not so_path.exists():
-        raise RuntimeError(
-            f"{so_path} not found. Build it with:\n"
-            "  make gpu-lib"
-        )
+        raise RuntimeError(f"{so_path} not found. Build it with:\n  make gpu-lib")
     return so_path
 
 
@@ -223,8 +221,10 @@ class UnifiedPED:
             self.n = len(setup.pos) * (lmax + 1) ** 2
             gamma = float(setup.gamma)
             use_dw = setup.U is not None
-            surface = None if setup.surface is None else jax.device_put(
-                jnp.asarray(setup.surface, dtype=float), self.device
+            surface = (
+                None
+                if setup.surface is None
+                else jax.device_put(jnp.asarray(setup.surface, dtype=float), self.device)
             )
             rsj = float(setup.rsj)
 
@@ -304,8 +304,15 @@ class UnifiedPED:
             U = p["U"] if self.setup.U is not None else None
             surface = None if self.setup.surface is None else jnp.asarray(self.setup.surface, dtype=float)
             I = self.backend.intensity(
-                p["pos"], tl, k, X=X, z_surf=float(self.setup.z_top), gamma=float(self.setup.gamma),
-                U=U, surface=surface, rsj=float(self.setup.rsj),
+                p["pos"],
+                tl,
+                k,
+                X=X,
+                z_surf=float(self.setup.z_top),
+                gamma=float(self.setup.gamma),
+                U=U,
+                surface=surface,
+                rsj=float(self.setup.rsj),
             )
             jax.block_until_ready(I)
         info["solver"] = self.solver

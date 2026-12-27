@@ -1,4 +1,5 @@
 """House-style publication plots for JAXspec (stereograms, diff maps, theta cuts, benchmarks)."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -81,8 +82,18 @@ def stereo_axes(ax, theta_max: float = 70.0):
     ax.axis("off")
 
 
-def plot_stereogram(ax, theta_deg, phi_deg, values, theta_max: float = 70.0, cmap: str = "viridis",
-                    vmin=None, vmax=None, title: str = "", cbar_label: str = ""):
+def plot_stereogram(
+    ax,
+    theta_deg,
+    phi_deg,
+    values,
+    theta_max: float = 70.0,
+    cmap: str = "viridis",
+    vmin=None,
+    vmax=None,
+    title: str = "",
+    cbar_label: str = "",
+):
     x, y = stereo_xy(theta_deg, phi_deg)
     sc = ax.tricontourf(x, y, values, levels=40, cmap=cmap, vmin=vmin, vmax=vmax)
     stereo_axes(ax, theta_max=theta_max)
@@ -97,8 +108,16 @@ def plot_stereogram(ax, theta_deg, phi_deg, values, theta_max: float = 70.0, cma
 def plot_signed_diff(ax, theta_deg, phi_deg, diff, theta_max: float = 70.0, title: str = "Signed difference"):
     vlim = float(np.max(np.abs(diff)))
     return plot_stereogram(
-        ax, theta_deg, phi_deg, diff, theta_max=theta_max,
-        cmap="RdBu_r", vmin=-vlim, vmax=vlim, title=title, cbar_label="Δ"
+        ax,
+        theta_deg,
+        phi_deg,
+        diff,
+        theta_max=theta_max,
+        cmap="RdBu_r",
+        vmin=-vlim,
+        vmax=vlim,
+        title=title,
+        cbar_label="Δ",
     )
 
 
@@ -172,8 +191,16 @@ def plot_4solvers_benchmark(results: list[dict], out_path, title: str = "JAXspec
         if m_cpu and m_gpu:
             sp_vg = m_cpu[0]["vg_s"] / m_gpu[0]["vg_s"]
             y_top = max(m_cpu[0]["adj_over_fwd"], m_gpu[0]["adj_over_fwd"])
-            ax.text(j, y_top + 0.06, f"gmres_gpu:\n{sp_vg:.1f}× vg", ha="center", va="bottom", fontsize=7.5,
-                    color=PALETTE["blue_main"], fontweight="bold")
+            ax.text(
+                j,
+                y_top + 0.06,
+                f"gmres_gpu:\n{sp_vg:.1f}× vg",
+                ha="center",
+                va="bottom",
+                fontsize=7.5,
+                color=PALETTE["blue_main"],
+                fontweight="bold",
+            )
     ax.legend(fontsize=8, ncol=4, loc="upper center", columnspacing=0.9, handlelength=1.2)
 
     # Panel (c): Max relative difference vs exact CPU LU
@@ -189,7 +216,16 @@ def plot_4solvers_benchmark(results: list[dict], out_path, title: str = "JAXspec
             rG.append(max(match[0]["max_rel_diff_g"], 1e-16) if match else np.nan)
         offs = x + (i - 1.0) * w3
         ax.bar(offs - w3 * 0.2, rI, width=w3 * 0.4, color=SOLVER_COLORS[s], alpha=0.95, label=f"{s} (I)")
-        ax.bar(offs + w3 * 0.2, rG, width=w3 * 0.4, color=SOLVER_COLORS[s], alpha=0.45, edgecolor=SOLVER_COLORS[s], lw=0.8, label=f"{s} (∇)")
+        ax.bar(
+            offs + w3 * 0.2,
+            rG,
+            width=w3 * 0.4,
+            color=SOLVER_COLORS[s],
+            alpha=0.45,
+            edgecolor=SOLVER_COLORS[s],
+            lw=0.8,
+            label=f"{s} (∇)",
+        )
     ax.set_yscale("log")
     ax.set_ylim(1e-16, 1e-10)
     ax.axhline(1e-12, color="0.4", ls="--", lw=1.0, label="1e-12 gate")

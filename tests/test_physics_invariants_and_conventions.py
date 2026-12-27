@@ -1,4 +1,5 @@
 """Physics-invariant, symmetry, coordinate-chirality, refraction, DW, and limit tests."""
+
 from __future__ import annotations
 
 import os
@@ -22,12 +23,15 @@ jax.config.update("jax_enable_x64", True)
 
 
 def _base_cluster(gamma: float = 0.0, z_top: float = 2.0, U=None, li: int = 1, lmax: int = 3):
-    pos = np.array([
-        [0.0, 0.0, 0.0],
-        [1.7, -0.5, 1.8],
-        [-1.4, 1.3, 1.9],
-        [0.3, 1.8, -1.6],
-    ], dtype=float)
+    pos = np.array(
+        [
+            [0.0, 0.0, 0.0],
+            [1.7, -0.5, 1.8],
+            [-1.4, 1.3, 1.9],
+            [0.3, 1.8, -1.6],
+        ],
+        dtype=float,
+    )
     t0 = tl_from_delta(np.array([0.4, -0.8, 0.55, 0.19])[: lmax + 1])
     t1 = tl_from_delta(np.array([-0.2, 0.6, 0.95, 0.25])[: lmax + 1])
     dirs, pols = theta_scan_eps_sets([12.0, 38.0, 62.0], phi_deg=25.0, th_light_deg=-55.0)
@@ -54,8 +58,16 @@ def test_rigid_body_translation_invariance():
     for gamma in (0.0, 0.07):
         s0 = _base_cluster(gamma=gamma, z_top=2.2)
         s1 = PEDSetup(
-            pos=s0.pos + shift, lmax=s0.lmax, t=s0.t, k=s0.k, li=s0.li, rad=s0.rad,
-            dirs=s0.dirs, pols=s0.pols, gamma=gamma, z_top=s0.z_top + shift[2],
+            pos=s0.pos + shift,
+            lmax=s0.lmax,
+            t=s0.t,
+            k=s0.k,
+            li=s0.li,
+            rad=s0.rad,
+            dirs=s0.dirs,
+            pols=s0.pols,
+            gamma=gamma,
+            z_top=s0.z_top + shift[2],
             rad_convention=s0.rad_convention,
         )
         I0 = UnifiedPED(s0, solver="lu", damping="complex").forward()
@@ -68,19 +80,30 @@ def test_so3_global_rotation_covariance():
     Q = Rotation.from_euler("ZYX", [37.0, 52.0, -118.0], degrees=True).as_matrix()
     s0 = _base_cluster(gamma=0.0, li=2, lmax=4)
     s1 = PEDSetup(
-        pos=s0.pos @ Q.T, lmax=s0.lmax, t=s0.t, k=s0.k, li=s0.li, rad=s0.rad,
-        dirs=s0.dirs @ Q.T, pols=np.einsum("ij,dej->dei", Q, s0.pols),
-        gamma=0.0, z_top=0.0, rad_convention=s0.rad_convention,
+        pos=s0.pos @ Q.T,
+        lmax=s0.lmax,
+        t=s0.t,
+        k=s0.k,
+        li=s0.li,
+        rad=s0.rad,
+        dirs=s0.dirs @ Q.T,
+        pols=np.einsum("ij,dej->dei", Q, s0.pols),
+        gamma=0.0,
+        z_top=0.0,
+        rad_convention=s0.rad_convention,
     )
     I0 = UnifiedPED(s0, solver="lu", damping="complex").forward()
     I1 = UnifiedPED(s1, solver="lu", damping="complex").forward()
     assert np.max(np.abs(I1 - I0)) / np.max(I0) < 1e-12
 
 
-@pytest.mark.parametrize("fold,angles_deg", [
-    (4, [0.0, 90.0, 180.0, 270.0]),
-    (3, [0.0, 120.0, 240.0]),
-])
+@pytest.mark.parametrize(
+    "fold,angles_deg",
+    [
+        (4, [0.0, 90.0, 180.0, 270.0]),
+        (3, [0.0, 120.0, 240.0]),
+    ],
+)
 def test_crystal_point_group_symmetry_c4v_c3v(fold, angles_deg):
     """C4v and C3v clusters produce exact rotational and mirror-plane symmetry (< 1e-11)."""
     r_xy = 2.0
@@ -94,9 +117,19 @@ def test_crystal_point_group_symmetry_c4v_c3v(fold, angles_deg):
 
     def eval_phi(phi_deg: float) -> np.ndarray:
         dirs, pols = theta_scan_eps_sets([15.0, 40.0, 60.0], phi_deg=phi_deg, th_light_deg=-55.0)
-        s = PEDSetup(pos=pos, lmax=np.full(len(pos), 3, int), t=[t0] + [t1] * fold,
-                     k=6.8 + 0.08j, li=1, rad=(0.3, 1.0), dirs=dirs, pols=pols,
-                     gamma=0.05, z_top=2.0, rad_convention="exact")
+        s = PEDSetup(
+            pos=pos,
+            lmax=np.full(len(pos), 3, int),
+            t=[t0] + [t1] * fold,
+            k=6.8 + 0.08j,
+            li=1,
+            rad=(0.3, 1.0),
+            dirs=dirs,
+            pols=pols,
+            gamma=0.05,
+            z_top=2.0,
+            rad_convention="exact",
+        )
         return UnifiedPED(s, solver="lu", damping="complex").forward()
 
     I_ref = eval_phi(angles_deg[0])
@@ -111,18 +144,39 @@ def test_crystal_point_group_symmetry_c4v_c3v(fold, angles_deg):
 
 def test_species_swap_sensitivity_and_forward_focusing():
     """Swapping Au/Sn scatterer t_l changes intensity clearly; collinear scatterer focuses along +z."""
-    pos = np.array([
-        [0.0, 0.0, 0.0],
-        [0.0, 0.0, 2.5],     # on-axis forward scatterer
-        [2.6, 0.0, 2.1],
-    ], dtype=float)
+    pos = np.array(
+        [
+            [0.0, 0.0, 0.0],
+            [0.0, 0.0, 2.5],  # on-axis forward scatterer
+            [2.6, 0.0, 2.1],
+        ],
+        dtype=float,
+    )
     t_sn = tl_from_delta(np.array([0.46, -1.52, -0.76, -0.24, 1.20]))
     t_au = tl_from_delta(np.array([-0.32, 0.78, 1.41, 1.50, 1.46]))
     dirs, pols = theta_scan_eps_sets([0.0, 20.0, 45.0, 65.0], phi_deg=0.0, th_light_deg=-55.0)
-    s_a = PEDSetup(pos=pos, lmax=np.full(3, 4, int), t=[t_sn, t_au, t_sn], k=7.7 + 0.07j,
-                   li=2, rad=(0.3, 1.0), dirs=dirs, pols=pols, rad_convention="exact")
-    s_b = PEDSetup(pos=pos, lmax=np.full(3, 4, int), t=[t_sn, t_sn, t_au], k=7.7 + 0.07j,
-                   li=2, rad=(0.3, 1.0), dirs=dirs, pols=pols, rad_convention="exact")
+    s_a = PEDSetup(
+        pos=pos,
+        lmax=np.full(3, 4, int),
+        t=[t_sn, t_au, t_sn],
+        k=7.7 + 0.07j,
+        li=2,
+        rad=(0.3, 1.0),
+        dirs=dirs,
+        pols=pols,
+        rad_convention="exact",
+    )
+    s_b = PEDSetup(
+        pos=pos,
+        lmax=np.full(3, 4, int),
+        t=[t_sn, t_sn, t_au],
+        k=7.7 + 0.07j,
+        li=2,
+        rad=(0.3, 1.0),
+        dirs=dirs,
+        pols=pols,
+        rad_convention="exact",
+    )
     Ia = UnifiedPED(s_a, solver="lu", damping="complex").forward()
     Ib = UnifiedPED(s_b, solver="lu", damping="complex").forward()
     rel = np.max(np.abs(Ia - Ib)) / np.max(Ia)
@@ -140,13 +194,26 @@ def test_snell_refraction_and_grazing_attenuation():
         th1 = np.degrees(np.arccos(np.clip(d1[2], -1.0, 1.0)))
         assert th1 < th0
         # Exact Snell law check
-        assert abs(np.sin(np.radians(th1)) / np.sin(np.radians(th0)) - np.sqrt(211.7 / (211.7 + 15.7))) < 1e-12
+        assert (
+            abs(np.sin(np.radians(th1)) / np.sin(np.radians(th0)) - np.sqrt(211.7 / (211.7 + 15.7))) < 1e-12
+        )
 
     # Grazing attenuation bounded in (0, 1] for atoms at/below z_top
     s = _base_cluster(gamma=0.08, z_top=2.0)
     dirs, pols = theta_scan_eps_sets([70.0, 80.0, 85.0], phi_deg=10.0, th_light_deg=-55.0)
-    sg = PEDSetup(pos=s.pos, lmax=s.lmax, t=s.t, k=s.k, li=s.li, rad=s.rad,
-                  dirs=dirs, pols=pols, gamma=0.08, z_top=2.0, rad_convention="exact")
+    sg = PEDSetup(
+        pos=s.pos,
+        lmax=s.lmax,
+        t=s.t,
+        k=s.k,
+        li=s.li,
+        rad=s.rad,
+        dirs=dirs,
+        pols=pols,
+        gamma=0.08,
+        z_top=2.0,
+        rad_convention="exact",
+    )
     att = np.exp(-(sg.z_top - sg.pos[None, :, 2]) * sg.gamma / sg.dirs[:, 2:3])
     assert np.all(np.isfinite(att))
     assert np.all(att <= 1.0 + 1e-14) and np.all(att > 0.0)
@@ -188,12 +255,23 @@ def test_polar_axis_collinear_z_dimer_regularity():
     t0 = tl_from_delta(np.array([0.35, -0.82, 0.44, 0.12]))
     t1 = tl_from_delta(np.array([-0.22, 0.71, 0.90, 0.20]))
     dirs, pols = theta_scan_eps_sets([0.0, 0.01, 25.0], phi_deg=0.0, th_light_deg=-55.0)
-    s = PEDSetup(pos=pos, lmax=np.array([3, 3]), t=[t0, t1], k=6.4 + 0.08j,
-                 li=1, rad=(0.25, 1.0), dirs=dirs, pols=pols, gamma=0.05, z_top=2.5, rad_convention="exact")
+    s = PEDSetup(
+        pos=pos,
+        lmax=np.array([3, 3]),
+        t=[t0, t1],
+        k=6.4 + 0.08j,
+        li=1,
+        rad=(0.25, 1.0),
+        dirs=dirs,
+        pols=pols,
+        gamma=0.05,
+        z_top=2.5,
+        rad_convention="exact",
+    )
     with jax.default_device(get_cpu_device()):
         m = JaxPED(s, mode="adjoint", damping="complex")
         p = m.params()
-        loss = lambda I, Id, _: jnp.sum(I ** 2)
+        loss = lambda I, Id, _: jnp.sum(I**2)
         val, g = m.value_and_grad(loss, argnames=("pos",))(p)
         gp = np.asarray(g["pos"])
         assert np.isfinite(float(val)) and np.all(np.isfinite(gp))
@@ -203,7 +281,8 @@ def test_polar_axis_collinear_z_dimer_regularity():
         for j in (0, 1):
             for a in (0, 2):
                 pp, pm = pos_np.copy(), pos_np.copy()
-                pp[j, a] += h; pm[j, a] -= h
+                pp[j, a] += h
+                pm[j, a] -= h
                 fp = float(loss(*m.intensities(dict(p, pos=jnp.asarray(pp))), p))
                 fm = float(loss(*m.intensities(dict(p, pos=jnp.asarray(pm))), p))
                 fd = (fp - fm) / (2.0 * h)
@@ -214,14 +293,32 @@ def test_zero_scatterer_direct_limit_and_kappa_zero_continuity():
     """t_l = 0 for scatterers gives I == I_direct to < 1e-13; kappa -> 0+ unifies complex & msspec damping."""
     s = _base_cluster(gamma=0.0, li=2, lmax=4)
     z_t = np.zeros_like(s.t[1])
-    s_dir = PEDSetup(pos=s.pos, lmax=s.lmax, t=[s.t[0], z_t, z_t, z_t], k=s.k,
-                     li=s.li, rad=s.rad, dirs=s.dirs, pols=s.pols, rad_convention="exact")
+    s_dir = PEDSetup(
+        pos=s.pos,
+        lmax=s.lmax,
+        t=[s.t[0], z_t, z_t, z_t],
+        k=s.k,
+        li=s.li,
+        rad=s.rad,
+        dirs=s.dirs,
+        pols=s.pols,
+        rad_convention="exact",
+    )
     I, Id = JaxPED(s_dir, mode="adjoint", damping="complex").forward()
     assert np.max(np.abs(I - Id)) / np.max(Id) < 1e-13
 
     # kappa = 0: damping="complex" and damping="msspec" are mathematically identical!
-    s_k0 = PEDSetup(pos=s.pos, lmax=s.lmax, t=s.t, k=6.5 + 0.0j,
-                    li=s.li, rad=s.rad, dirs=s.dirs, pols=s.pols, rad_convention="exact")
+    s_k0 = PEDSetup(
+        pos=s.pos,
+        lmax=s.lmax,
+        t=s.t,
+        k=6.5 + 0.0j,
+        li=s.li,
+        rad=s.rad,
+        dirs=s.dirs,
+        pols=s.pols,
+        rad_convention="exact",
+    )
     Ic = UnifiedPED(s_k0, solver="lu", damping="complex").forward()
     Im = UnifiedPED(s_k0, solver="lu", damping="msspec").forward()
     assert np.max(np.abs(Ic - Im)) / np.max(Ic) < 1e-12
@@ -244,6 +341,7 @@ def test_vbh_xc_negativity_and_monotonicity():
 
     with pytest.raises(ValueError, match="Unknown xc"):
         from jaxspec.physics.potential import interstitial_energy
+
         interstitial_energy(None, 4.0, xc="invalid")
 
 
@@ -263,7 +361,9 @@ def test_movable_cluster_geometry_invariants():
     assert np.allclose(np.sum(dirs0 * e2, axis=1), 0.0, atol=1e-14)
     assert np.allclose(tr0, 1.0, atol=1e-14)
 
-    _, _, tr12 = movable_cluster_geometry(np.array([80.0]), np.array([15.0]), beta_deg=beta, v0_ev=12.0, e_kin_ev=840.0)
+    _, _, tr12 = movable_cluster_geometry(
+        np.array([80.0]), np.array([15.0]), beta_deg=beta, v0_ev=12.0, e_kin_ev=840.0
+    )
     th_out = np.radians(80.0)
     th_int = np.arcsin(np.sin(th_out) * np.sqrt(840.0 / 852.0))
     expected_tr = (np.cos(th_out) / np.cos(th_int)) / (1.0 + 12.0 / 840.0)
@@ -372,4 +472,6 @@ def test_mt_zero_continuous_carbon_hl_matches_vbh_at_342p6eV():
         deltas[xc_name] = np.degrees(phase_shifts(rv, r_mt, E_ry, kb, 3, 6.0))
 
     diff_d1 = abs(float(deltas["hl"][1] - deltas["vbh"][1]))
-    assert diff_d1 < 1.0, f"Expected |d1(HL) - d1(vBH)| < 1.0 deg with continuous MT zero, got {diff_d1:.3f} deg"
+    assert diff_d1 < 1.0, (
+        f"Expected |d1(HL) - d1(vBH)| < 1.0 deg with continuous MT zero, got {diff_d1:.3f} deg"
+    )

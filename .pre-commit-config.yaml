@@ -1,0 +1,17 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.9.10
+    hooks:
+      - id: ruff
+        args: [--fix]
+        files: ^(jaxspec|tests)/
+      - id: ruff-format
+        files: ^(jaxspec|tests)/
+  - repo: local
+    hooks:
+      - id: pyright
+        name: pyright (basic)
+        entry: uv run pyright jaxspec
+        language: system
+        types: [python]
+        pass_filenames: false

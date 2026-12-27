@@ -6,6 +6,7 @@ Includes:
   singularity-free Cartesian ladder gradients (regular on the polar axis).
 - ``ylm_jax`` / ``hankel_jax`` / ``hankel1_jax``: Differentiable JAX implementations.
 """
+
 from __future__ import annotations
 
 import math
@@ -78,16 +79,28 @@ def _coefficients(Lmax: int):
     bm = np.where(ok_bm, bm, 0.0)
     cm = np.where(ok_cm, cm, 0.0)
     return dict(
-        ap=ap, am=am, bp=bp, bm=bm, cp=cp, cm=cm, l=li,
-        izp=i_z_p, izm=i_z_m, ibp=i_b_p, ibm=i_b_m, icp=i_c_p, icm=i_c_m,
+        ap=ap,
+        am=am,
+        bp=bp,
+        bm=bm,
+        cp=cp,
+        cm=cm,
+        l=li,
+        izp=i_z_p,
+        izm=i_z_m,
+        ibp=i_b_p,
+        ibm=i_b_m,
+        icp=i_c_p,
+        icm=i_c_m,
     )
 
 
 _COEF = {}
 
 
-def fields(Lmax: int, R, q: float, kappa: float, grad: bool = False, dk: bool = False,
-           damping: str = "complex"):
+def fields(
+    Lmax: int, R, q: float, kappa: float, grad: bool = False, dk: bool = False, damping: str = "complex"
+):
     """Outgoing spherical-wave propagator fields Phi_{lm}(R) for l <= Lmax at pair vectors R (P, 3).
 
     - ``damping='complex'`` (default, exact): Phi_{lm}(R) = h_l^(1)(k_tilde r) Y_l^m(R^), k_tilde = q + i kappa,

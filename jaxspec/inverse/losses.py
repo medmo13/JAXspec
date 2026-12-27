@@ -1,4 +1,5 @@
 """Differentiable objective functions for PED/PhD."""
+
 from __future__ import annotations
 
 import jax.numpy as jnp
@@ -22,8 +23,14 @@ def poisson_nll(I, counts):
     return jnp.sum(lam - counts * jnp.log(lam))
 
 
-def pair_distance_prior(pos, pos_ref, r_cut: float = 3.5, r_min_clash: float = 1.2,
-                        sigma_bond: float = 0.15, clash_weight: float = 10.0):
+def pair_distance_prior(
+    pos,
+    pos_ref,
+    r_cut: float = 3.5,
+    r_min_clash: float = 1.2,
+    sigma_bond: float = 0.15,
+    clash_weight: float = 10.0,
+):
     """SO(3)- and translation-invariant harmonic bond-length + steric-clash regularizer.
 
     Penalizes ``mean(((r_ij - r_ij^0) / sigma_bond)^2)`` over reference bonded pairs

@@ -1,4 +1,5 @@
 """Uncertainty quantification: Fisher information matrix, Gauss-Newton covariance, and CRB."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -55,10 +56,12 @@ def fisher_eigenspectrum(J, sigma, r_hat=None, rank_tol: float = 1e-3):
         rh = np.asarray(r_hat, dtype=np.float64)
         n_at = rh.shape[0]
         if eigvecs.shape[0] == 3 * n_at:
-            rad_frac = np.array([
-                float(np.sum(np.sum(eigvecs[:, k].reshape(n_at, 3) * rh, axis=1) ** 2))
-                for k in range(eigvecs.shape[1])
-            ])
+            rad_frac = np.array(
+                [
+                    float(np.sum(np.sum(eigvecs[:, k].reshape(n_at, 3) * rh, axis=1) ** 2))
+                    for k in range(eigvecs.shape[1])
+                ]
+            )
     return {
         "eigvals": eigvals,
         "eigvecs": eigvecs,

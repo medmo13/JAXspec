@@ -1,4 +1,5 @@
 """Dipole convention, Ramsauer-node immunity, shell coverage (s/p/d/f), and optical-theorem tests."""
+
 from __future__ import annotations
 
 import os
@@ -38,13 +39,18 @@ def _has_cuda() -> bool:
         return False
 
 
-def _make_cluster(li: int = 2, lmax_val: int = 4, d_emit_3: float = 0.02, rad=(0.013, -0.020), rad_conv="exact"):
-    pos = np.array([
-        [0.0, 0.0, 0.0],
-        [1.8, 0.4, 1.9],
-        [-1.6, 1.1, 2.0],
-        [0.2, -1.9, 1.7],
-    ], dtype=float)
+def _make_cluster(
+    li: int = 2, lmax_val: int = 4, d_emit_3: float = 0.02, rad=(0.013, -0.020), rad_conv="exact"
+):
+    pos = np.array(
+        [
+            [0.0, 0.0, 0.0],
+            [1.8, 0.4, 1.9],
+            [-1.6, 1.1, 2.0],
+            [0.2, -1.9, 1.7],
+        ],
+        dtype=float,
+    )
     deltas = np.array([0.45, -0.95, 0.72, d_emit_3, 0.31, 0.14])[: lmax_val + 1]
     t0 = tl_from_delta(deltas)
     t1 = tl_from_delta(np.array([-0.25, 0.65, 1.10, -0.45, 0.28, 0.11])[: lmax_val + 1])
@@ -103,15 +109,24 @@ def test_ramsauer_node_exact_finite_and_differentiable():
         assert np.max(Ib) < 1e-30 and np.max(Idb) < 1e-30
 
 
-@pytest.mark.parametrize("solver", [
-    "lu",
-    "gmres",
-    pytest.param("gpu_lu", marks=pytest.mark.skipif(
-        not (_has_cuda() and __import__("jaxspec.algorithms.lu_gpu", fromlist=["lib_path"]).lib_path().exists()),
-        reason="No CUDA GPU or libdmsgpu.so not built",
-    )),
-    pytest.param("gmres_gpu", marks=pytest.mark.skipif(not _has_cuda(), reason="No CUDA GPU")),
-])
+@pytest.mark.parametrize(
+    "solver",
+    [
+        "lu",
+        "gmres",
+        pytest.param(
+            "gpu_lu",
+            marks=pytest.mark.skipif(
+                not (
+                    _has_cuda()
+                    and __import__("jaxspec.algorithms.lu_gpu", fromlist=["lib_path"]).lib_path().exists()
+                ),
+                reason="No CUDA GPU or libdmsgpu.so not built",
+            ),
+        ),
+        pytest.param("gmres_gpu", marks=pytest.mark.skipif(not _has_cuda(), reason="No CUDA GPU")),
+    ],
+)
 def test_exact_vs_phagen_convention_parity_all_solvers(solver):
     """rad_convention='exact' with R_exact equals 'phagen' with R_exact/sin(delta) across d3 & all solvers."""
     rad_ex = (0.013, -0.020)
@@ -143,7 +158,10 @@ def test_exact_vs_phagen_convention_parity_all_solvers(solver):
         if abs(d3 - 0.25) < 1e-12:
             I_ph = m_ph.forward(p_ph)
         else:
-            rad_ph_d = (phagen_rad_from_exact(rad_ex[0], deltas[1]), phagen_rad_from_exact(rad_ex[1], deltas[3]))
+            rad_ph_d = (
+                phagen_rad_from_exact(rad_ex[0], deltas[1]),
+                phagen_rad_from_exact(rad_ex[1], deltas[3]),
+            )
             s_ph_d, _ = _make_cluster(li=2, lmax_val=4, d_emit_3=d3, rad=rad_ph_d, rad_conv="phagen")
             I_ph = PED(s_ph_d, damping="complex").forward()[0]
         rel = np.max(np.abs(I_ex - I_ph)) / np.max(np.abs(I_ex))
@@ -166,16 +184,20 @@ def test_sn4d_227ev_ramsauer_node_regression():
     sn_atom = solve_atom(*cfg["Sn"])
     fmap = {el: atomic_functions(z, c) for el, (z, c) in cfg.items()}
     # Compact 5-atom SnAu4 cluster (fast, representative MT radius)
-    pos = np.array([
-        [0.0, 0.0, 0.0],
-        [2.88, 0.0, 0.0],
-        [-2.88, 0.0, 0.0],
-        [0.0, 2.88, 0.0],
-        [1.44, 1.44, 2.35],
-    ], dtype=float)
+    pos = np.array(
+        [
+            [0.0, 0.0, 0.0],
+            [2.88, 0.0, 0.0],
+            [-2.88, 0.0, 0.0],
+            [0.0, 2.88, 0.0],
+            [1.44, 1.44, 2.35],
+        ],
+        dtype=float,
+    )
     syms = ["Sn", "Au", "Au", "Au", "Au"]
-    cl = build_cluster(pos / bohr, np.array([cfg[s][0] for s in syms], float), [fmap[s] for s in syms],
-                       n_mc=20_000, seed=0)
+    cl = build_cluster(
+        pos / bohr, np.array([cfg[s][0] for s in syms], float), [fmap[s] for s in syms], n_mc=20_000, seed=0
+    )
     E_ry = 227.4 / ry
     ef, vcon = interstitial_energy(cl, E_ry, xalpha=0.0)
     kb = float(np.sqrt(max(E_ry - vcon, 1e-6)))
@@ -192,23 +214,49 @@ def test_sn4d_227ev_ramsauer_node_regression():
     rv_au = make_rv(1)
     d_sn = phase_shifts(rv_sn, float(cl.r_mt[0]), E_ry, kb, 4, 50.0)
     d_au = phase_shifts(rv_au, float(cl.r_mt[1]), E_ry, kb, 4, 79.0)
-    assert abs(np.sin(d_sn[3])) < 0.05, f"Expected Sn 4d->f near Ramsauer node, got sin(d3)={np.sin(d_sn[3]):+.4f}"
+    assert abs(np.sin(d_sn[3])) < 0.05, (
+        f"Expected Sn 4d->f near Ramsauer node, got sin(d3)={np.sin(d_sn[3]):+.4f}"
+    )
 
-    rad_ex = radial_dipole_integrals(sn_atom.r, sn_atom.orbitals["4d"], rv_sn, float(cl.r_mt[0]), E_ry, kb, 2, 50.0)
-    rad_ph = radial_dipole_phagen(sn_atom.r, sn_atom.orbitals["4d"], rv_sn, float(cl.r_mt[0]), E_ry, kb, 2, 50.0)
+    rad_ex = radial_dipole_integrals(
+        sn_atom.r, sn_atom.orbitals["4d"], rv_sn, float(cl.r_mt[0]), E_ry, kb, 2, 50.0
+    )
+    rad_ph = radial_dipole_phagen(
+        sn_atom.r, sn_atom.orbitals["4d"], rv_sn, float(cl.r_mt[0]), E_ry, kb, 2, 50.0
+    )
     # Prove raw R_exact under 'phagen' crushes f/p channel weight by > 10x!
     t_sn = tl_from_delta(d_sn)
     t_au = tl_from_delta(d_au)
     ratio_true = abs(rad_ex[1] / rad_ex[0])
     ratio_buggy = abs((rad_ex[1] * t_sn[3]) / (rad_ex[0] * t_sn[1]))
-    assert ratio_true / ratio_buggy > 10.0, f"Expected >10x f/p suppression, got {ratio_true / ratio_buggy:.2f}x"
+    assert ratio_true / ratio_buggy > 10.0, (
+        f"Expected >10x f/p suppression, got {ratio_true / ratio_buggy:.2f}x"
+    )
 
     # Verify exact == phagen(R/sin d) on real Sn 4d cluster
     dirs, pols = theta_scan_eps_sets([10.0, 35.0, 60.0], phi_deg=0.0, th_light_deg=-55.0)
-    s_ex = PEDSetup(pos=pos, lmax=np.full(5, 4, int), t=[t_sn] + [t_au] * 4, k=kb / bohr + 1j / 14.0,
-                    li=2, rad=rad_ex, dirs=dirs, pols=pols, rad_convention="exact")
-    s_ph = PEDSetup(pos=pos, lmax=np.full(5, 4, int), t=[t_sn] + [t_au] * 4, k=kb / bohr + 1j / 14.0,
-                    li=2, rad=rad_ph, dirs=dirs, pols=pols, rad_convention="phagen")
+    s_ex = PEDSetup(
+        pos=pos,
+        lmax=np.full(5, 4, int),
+        t=[t_sn] + [t_au] * 4,
+        k=kb / bohr + 1j / 14.0,
+        li=2,
+        rad=rad_ex,
+        dirs=dirs,
+        pols=pols,
+        rad_convention="exact",
+    )
+    s_ph = PEDSetup(
+        pos=pos,
+        lmax=np.full(5, 4, int),
+        t=[t_sn] + [t_au] * 4,
+        k=kb / bohr + 1j / 14.0,
+        li=2,
+        rad=rad_ph,
+        dirs=dirs,
+        pols=pols,
+        rad_convention="phagen",
+    )
     I_ex = UnifiedPED(s_ex, solver="lu", damping="complex").forward()
     I_ph = UnifiedPED(s_ph, solver="lu", damping="complex").forward()
     assert np.max(np.abs(I_ex - I_ph)) / np.max(I_ex) < 1e-12
@@ -239,9 +287,19 @@ def test_all_shells_and_complex_rad_parity(li):
                 _, _, X, *_rest = ref._cache
                 depth = setup.z_top - setup.pos[:, 2]
                 I_hlp, Id_hlp = amplitudes_to_intensity(
-                    X, setup.pos, 0, np.asarray(setup.t[0]), setup.k, lmax_val, li,
-                    setup.dirs, setup.pols, {li - 1: rad[0], li + 1: rad[1]} if li > 0 else {1: rad[1]},
-                    depth, setup.gamma, rad_convention=rad_conv,
+                    X,
+                    setup.pos,
+                    0,
+                    np.asarray(setup.t[0]),
+                    setup.k,
+                    lmax_val,
+                    li,
+                    setup.dirs,
+                    setup.pols,
+                    {li - 1: rad[0], li + 1: rad[1]} if li > 0 else {1: rad[1]},
+                    depth,
+                    setup.gamma,
+                    rad_convention=rad_conv,
                 )
             assert np.all(np.isfinite(I_np)) and np.all(I_np > 0.0)
             scale = np.max(np.abs(I_np))

@@ -12,6 +12,7 @@ where P_core(r) = r R_core(r) is normalized to int |P_core|^2 dr = 1 (bohr),
 and u_{l_f}(r) is matched at r = R to r [j_{l_f}(kr) cos delta - y_{l_f}(kr) sin delta]
 (asymptotic amplitude 1/k, so sqrt(k/pi) u_{l_f} is energy-normalized in Ry).
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -21,17 +22,30 @@ from scipy.special import spherical_jn, spherical_yn
 C_RY = 274.071998  # Speed of light in Rydberg atomic units (2 / alpha)
 
 
-def _solve_radial_ode(rv, R: float, E: float, l: int, Z: float, r0: float = 1e-5, rtol: float = 1e-11,
-                      relativistic: bool = False, c_ry: float = C_RY, dense_output: bool = False):
+def _solve_radial_ode(
+    rv,
+    R: float,
+    E: float,
+    l: int,
+    Z: float,
+    r0: float = 1e-5,
+    rtol: float = 1e-11,
+    relativistic: bool = False,
+    c_ry: float = C_RY,
+    dense_output: bool = False,
+):
     """Integrate regular radial wavefunction on [r0, R] (NR Schrodinger or Koelling-Harmon SR)."""
     if not relativistic:
+
         def f(r, y):
             return [y[1], (l * (l + 1) / r**2 + rv(r) / r - E) * y[0]]
 
         a1 = -Z / (l + 1)
         u0 = r0 ** (l + 1) * (1.0 + a1 * r0)
         du0 = (l + 1) * r0**l * (1.0 + a1 * r0 * (l + 2) / (l + 1))
-        s = solve_ivp(f, (r0, R), [u0, du0], method="DOP853", rtol=rtol, atol=1e-300, dense_output=dense_output)
+        s = solve_ivp(
+            f, (r0, R), [u0, du0], method="DOP853", rtol=rtol, atol=1e-300, dense_output=dense_output
+        )
         g = float(s.y[1, -1] / s.y[0, -1] - 1.0 / R)
         return s, g
 
@@ -62,8 +76,18 @@ def _solve_radial_ode(rv, R: float, E: float, l: int, Z: float, r0: float = 1e-5
     return s, g
 
 
-def phase_shift(rv, R: float, E: float, k: float, l: int, Z: float, r0: float = 1e-5, rtol: float = 1e-11,
-                relativistic: bool = False, c_ry: float = C_RY) -> float:
+def phase_shift(
+    rv,
+    R: float,
+    E: float,
+    k: float,
+    l: int,
+    Z: float,
+    r0: float = 1e-5,
+    rtol: float = 1e-11,
+    relativistic: bool = False,
+    c_ry: float = C_RY,
+) -> float:
     """rv(r) = r V(r) (Ry bohr), callable; returns delta_l in (-pi/2, pi/2].
 
     When ``relativistic=True``, solves the Koelling-Harmon (1977) scalar-relativistic
@@ -76,13 +100,13 @@ def phase_shift(rv, R: float, E: float, k: float, l: int, Z: float, r0: float = 
     return float(np.arctan((jp - g * j) / (yp - g * y)))
 
 
-def phase_shifts(rv, R: float, E: float, k: float, lmax: int, Z: float,
-                 relativistic: bool = False, c_ry: float = C_RY) -> np.ndarray:
+def phase_shifts(
+    rv, R: float, E: float, k: float, lmax: int, Z: float, relativistic: bool = False, c_ry: float = C_RY
+) -> np.ndarray:
     """Array of phase shifts delta_0 .. delta_{lmax} (radians)."""
-    return np.array([
-        phase_shift(rv, R, E, k, l, Z, relativistic=relativistic, c_ry=c_ry)
-        for l in range(lmax + 1)
-    ])
+    return np.array(
+        [phase_shift(rv, R, E, k, l, Z, relativistic=relativistic, c_ry=c_ry) for l in range(lmax + 1)]
+    )
 
 
 def tl_from_delta(delta):
@@ -136,7 +160,9 @@ def continuum_radial_wave(
     mask = (r_eval >= r0) & (r_eval <= R)
     r_in = r_eval[mask]
 
-    s, g = _solve_radial_ode(rv, R, E, l, Z, r0=r0, rtol=rtol, relativistic=relativistic, c_ry=c_ry, dense_output=True)
+    s, g = _solve_radial_ode(
+        rv, R, E, l, Z, r0=r0, rtol=rtol, relativistic=relativistic, c_ry=c_ry, dense_output=True
+    )
     uR = float(s.y[0, -1])
     x = k * R
     j, jp = spherical_jn(l, x), k * spherical_jn(l, x, True)
@@ -187,8 +213,18 @@ def radial_dipole_integral(
     r_sub = r_core[mask]
     p_sub = P_core[mask]
     u_sub, delta = continuum_radial_wave(
-        rv, R, E, k, lf, Z, r_sub, r0=r0, rtol=rtol, include_phase=include_phase,
-        relativistic=relativistic, c_ry=c_ry,
+        rv,
+        R,
+        E,
+        k,
+        lf,
+        Z,
+        r_sub,
+        r0=r0,
+        rtol=rtol,
+        include_phase=include_phase,
+        relativistic=relativistic,
+        c_ry=c_ry,
     )
     integrand = u_sub * r_sub * p_sub
     val = np.trapezoid(integrand, r_sub)
@@ -214,11 +250,7 @@ def radial_dipole_integrals(
     ``R_exact / sin(delta_l)``), pass it to ``PEDSetup(..., rad_convention="exact")``,
     or call ``radial_dipole_phagen(...)`` when using ``rad_convention="phagen"``.
     """
-    r_minus = (
-        radial_dipole_integral(r_core, P_core, rv, R, E, k, li - 1, Z, **kwargs)[0]
-        if li >= 1
-        else 0.0
-    )
+    r_minus = radial_dipole_integral(r_core, P_core, rv, R, E, k, li - 1, Z, **kwargs)[0] if li >= 1 else 0.0
     r_plus = radial_dipole_integral(r_core, P_core, rv, R, E, k, li + 1, Z, **kwargs)[0]
     return (r_minus, r_plus)
 

@@ -1,4 +1,5 @@
 """Energy-scanned photoelectron diffraction (PhD) for an s core level."""
+
 from __future__ import annotations
 
 import jax
@@ -30,8 +31,18 @@ def poly_projector(x, keep, deg: int = 3):
 class PhDModel:
     """I[scan, E] for one emitter site averaged over symmetry domains."""
 
-    def __init__(self, n_atoms: int, iem: int, lmax: int, scans, beam_deg: float,
-                 ops=None, z_surf=None, clip_depth: bool = True, **kw):
+    def __init__(
+        self,
+        n_atoms: int,
+        iem: int,
+        lmax: int,
+        scans,
+        beam_deg: float,
+        ops=None,
+        z_surf=None,
+        clip_depth: bool = True,
+        **kw,
+    ):
         ops = c4v_ops() if ops is None else ops
         kd, ep = [], []
         for pol, az in scans:
@@ -43,8 +54,17 @@ class PhDModel:
         ep = np.concatenate(ep)[:, None, :]
         self.kd0 = jnp.asarray(kd)
         self.m = PEDModel(
-            n_atoms, iem, lmax, kd, ep, 0, {1: 1.0}, damping="msspec",
-            z_surf=z_surf, clip_depth=clip_depth, **kw,
+            n_atoms,
+            iem,
+            lmax,
+            kd,
+            ep,
+            0,
+            {1: 1.0},
+            damping="msspec",
+            z_surf=z_surf,
+            clip_depth=clip_depth,
+            **kw,
         )
 
     def intensity(self, pos, tl_E, k_E, z_surf=None, ke_out=None, U=None, surface=None, rsj: float = 1.2):
@@ -78,8 +98,19 @@ class UnifiedPhD:
 
     E2K2 = HB2M
 
-    def __init__(self, setup, k0_arr, tl_arr, solver: str = "gpu_lu", damping: str = "complex",
-                 imfp_base: float = 8.0, imfp_arr=None, th_out_deg=None, ph_out_deg=None, **solver_kw):
+    def __init__(
+        self,
+        setup,
+        k0_arr,
+        tl_arr,
+        solver: str = "gpu_lu",
+        damping: str = "complex",
+        imfp_base: float = 8.0,
+        imfp_arr=None,
+        th_out_deg=None,
+        ph_out_deg=None,
+        **solver_kw,
+    ):
         from ..algorithms.registry import UnifiedPED
 
         self.model = UnifiedPED(setup, solver=solver, damping=damping, **solver_kw)
@@ -87,8 +118,12 @@ class UnifiedPhD:
         self.tl_arr = np.asarray(tl_arr, dtype=np.complex128)
         self.imfp_base = float(imfp_base)
         self.imfp_arr = None if imfp_arr is None else np.asarray(imfp_arr, dtype=np.float64)
-        self.th_out_rad = None if th_out_deg is None else jnp.asarray(np.radians(np.asarray(th_out_deg, float)))
-        self.ph_out_rad = None if ph_out_deg is None else jnp.asarray(np.radians(np.asarray(ph_out_deg, float)))
+        self.th_out_rad = (
+            None if th_out_deg is None else jnp.asarray(np.radians(np.asarray(th_out_deg, float)))
+        )
+        self.ph_out_rad = (
+            None if ph_out_deg is None else jnp.asarray(np.radians(np.asarray(ph_out_deg, float)))
+        )
         self.n_atoms = len(setup.pos)
         self.em_mask = jnp.asarray(np.r_[0.0, np.ones(self.n_atoms - 1)], dtype=jnp.float64)
         self._one_fwd = None
@@ -136,8 +171,16 @@ class UnifiedPhD:
             for ie in range(len(self.k0_arr)):
                 out.append(
                     np.asarray(
-                        self._one_fwd(pj, vj, sj, uj, self.k0_arr[ie], self._imfp_i(ie),
-                                      self.tl_arr[ie].real, self.tl_arr[ie].imag),
+                        self._one_fwd(
+                            pj,
+                            vj,
+                            sj,
+                            uj,
+                            self.k0_arr[ie],
+                            self._imfp_i(ie),
+                            self.tl_arr[ie].real,
+                            self.tl_arr[ie].imag,
+                        ),
                         float,
                     )
                 )
@@ -154,8 +197,15 @@ class UnifiedPhD:
             for ie in range(len(self.k0_arr)):
                 ct_j = jnp.asarray(cotangent_chi[ie], dtype=jnp.float64)
                 p_g, v_g, s_g, u_g = self._one_vjp(
-                    pj, vj, sj, uj, self.k0_arr[ie], self._imfp_i(ie),
-                    self.tl_arr[ie].real, self.tl_arr[ie].imag, ct_j,
+                    pj,
+                    vj,
+                    sj,
+                    uj,
+                    self.k0_arr[ie],
+                    self._imfp_i(ie),
+                    self.tl_arr[ie].real,
+                    self.tl_arr[ie].imag,
+                    ct_j,
                 )
                 jax.block_until_ready((p_g, v_g, s_g, u_g))
                 gp += np.asarray(p_g, float)

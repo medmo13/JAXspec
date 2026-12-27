@@ -8,6 +8,7 @@ Features:
 - Soft studio drop shadows beneath the cluster on a white background
 - 2x2 supersampled anti-aliasing (Lanczos downsample)
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -22,20 +23,20 @@ def _hex_to_rgb(h: str) -> np.ndarray:
 # (hex_color, roughness [0..1], metallic [0..1], base_radius_A, opacity [0..1])
 ELEMENT_MATERIALS: dict[str, tuple[str, float, float, float, float]] = {
     "emitter": ("#d11a7c", 0.18, 0.22, 0.56, 1.00),
-    "dz":      ("#059669", 0.20, 0.28, 0.52, 1.00),
-    "dx":      ("#e07a0b", 0.20, 0.28, 0.52, 1.00),
-    "Cu":      ("#c96c38", 0.22, 0.62, 0.46, 1.00),
-    "Cu_sub":  ("#967460", 0.34, 0.32, 0.40, 0.88),
-    "C":       ("#475161", 0.26, 0.18, 0.38, 1.00),
-    "C_top":   ("#252d3a", 0.20, 0.25, 0.40, 1.00),
-    "Fe":      ("#b35327", 0.24, 0.48, 0.48, 1.00),
-    "O":       ("#d12f2f", 0.20, 0.12, 0.34, 1.00),
-    "Au":      ("#d4a024", 0.20, 0.78, 0.50, 1.00),
-    "Sn":      ("#5b7a96", 0.22, 0.62, 0.54, 1.00),
-    "B":       ("#e06ea0", 0.28, 0.08, 0.35, 1.00),
-    "N":       ("#2d63b8", 0.24, 0.15, 0.37, 1.00),
-    "Ni":      ("#1f9454", 0.22, 0.48, 0.46, 1.00),
-    "bulk":    ("#a3b1c2", 0.38, 0.16, 0.37, 0.82),
+    "dz": ("#059669", 0.20, 0.28, 0.52, 1.00),
+    "dx": ("#e07a0b", 0.20, 0.28, 0.52, 1.00),
+    "Cu": ("#c96c38", 0.22, 0.62, 0.46, 1.00),
+    "Cu_sub": ("#967460", 0.34, 0.32, 0.40, 0.88),
+    "C": ("#475161", 0.26, 0.18, 0.38, 1.00),
+    "C_top": ("#252d3a", 0.20, 0.25, 0.40, 1.00),
+    "Fe": ("#b35327", 0.24, 0.48, 0.48, 1.00),
+    "O": ("#d12f2f", 0.20, 0.12, 0.34, 1.00),
+    "Au": ("#d4a024", 0.20, 0.78, 0.50, 1.00),
+    "Sn": ("#5b7a96", 0.22, 0.62, 0.54, 1.00),
+    "B": ("#e06ea0", 0.28, 0.08, 0.35, 1.00),
+    "N": ("#2d63b8", 0.24, 0.15, 0.37, 1.00),
+    "Ni": ("#1f9454", 0.22, 0.48, 0.46, 1.00),
+    "bulk": ("#a3b1c2", 0.38, 0.16, 0.37, 0.82),
 }
 
 
@@ -45,7 +46,9 @@ def _norm(v: np.ndarray) -> np.ndarray:
 
 
 def _shade_points(
-    nx: np.ndarray, ny: np.ndarray, nz: np.ndarray,
+    nx: np.ndarray,
+    ny: np.ndarray,
+    nz: np.ndarray,
     base_rgb: np.ndarray,
     rough: float,
     metal: float,
@@ -70,7 +73,7 @@ def _shade_points(
     nh_f = np.clip(nx * hf[0] + ny * hf[1] + nz * hf[2], 0.0, 1.0)
 
     shin = float(10.0 + (1.0 - rough) ** 2 * 135.0)
-    spec_k = (nh_k ** shin) * (0.48 + 0.58 * metal)
+    spec_k = (nh_k**shin) * (0.48 + 0.58 * metal)
     spec_f = (nh_f ** (shin * 0.55)) * (0.14 + 0.22 * metal)
 
     # Fresnel grazing rim (clean silhouette separation against white paper)
@@ -82,15 +85,14 @@ def _shade_points(
     spec_tint = (1.0 - 0.65 * metal) * np.ones(3, np.float32) + (0.65 * metal) * (0.55 + 0.45 * base_rgb)
 
     rgb = (
-        base_rgb[None, :] * diff_scale * (
+        base_rgb[None, :]
+        * diff_scale
+        * (
             c_amb[None, :] * ao_f[:, None]
             + 0.72 * c_key[None, :] * (wrap_k * ao_f)[:, None]
             + 0.28 * c_fill[None, :] * (nd_f * (0.45 + 0.55 * ao_f))[:, None]
         )
-        + spec_tint[None, :] * (
-            c_key[None, :] * spec_k[:, None]
-            + c_fill[None, :] * spec_f[:, None]
-        )
+        + spec_tint[None, :] * (c_key[None, :] * spec_k[:, None] + c_fill[None, :] * spec_f[:, None])
         + (0.55 * base_rgb + 0.45)[None, :] * rim_boost[:, None]
     )
     # Subtle micro-bounce at lower hemisphere (bright paper bounce)
@@ -315,6 +317,7 @@ def raytrace_cluster(
         pts_x = (surface_ring_pr[:, 0] - x0) / dx_px
         pts_y = (y1 - surface_ring_pr[:, 1]) / dy_px
         from PIL import ImageDraw
+
         ov = Image.fromarray((img * 255.0).astype(np.uint8), mode="RGB").convert("RGBA")
         ring_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         dr = ImageDraw.Draw(ring_layer)
@@ -448,6 +451,7 @@ def raytrace_cluster(
     # 5. Subtle ghost wireframe spheres for initial unrelaxed positions (when supplied)
     if ghost_pr is not None and len(ghost_pr) > 0:
         from PIL import ImageDraw
+
         ov = Image.fromarray((img * 255.0).astype(np.uint8), mode="RGB").convert("RGBA")
         gl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         dr = ImageDraw.Draw(gl)
@@ -456,7 +460,9 @@ def raytrace_cluster(
             px_c = (float(gp[0]) - x0) / dx_px
             py_c = (y1 - float(gp[1])) / dy_px
             rp = gr / dx_px
-            dr.ellipse((px_c - rp, py_c - rp, px_c + rp, py_c + rp), outline=(71, 85, 105, 130), width=max(1, ssaa))
+            dr.ellipse(
+                (px_c - rp, py_c - rp, px_c + rp, py_c + rp), outline=(71, 85, 105, 130), width=max(1, ssaa)
+            )
         img = np.asarray(Image.alpha_composite(ov, gl).convert("RGB"), dtype=np.float32) / 255.0
 
     # 6. True 3D displacement arrows (rendered on top with slight z-bias for clarity)
@@ -616,11 +622,13 @@ def plot_cluster_3d(
         z_top = float(pos_arr[:, 2].max())
         r_ring = max(float(np.max(np.linalg.norm(pos_arr[:, :2] - center[:2], axis=1))) * 1.05, 1.5)
         ang = np.linspace(0.0, 2.0 * np.pi, 120)
-        ring_w = np.column_stack([
-            center[0] + r_ring * np.cos(ang),
-            center[1] + r_ring * np.sin(ang),
-            np.full_like(ang, z_top),
-        ])
+        ring_w = np.column_stack(
+            [
+                center[0] + r_ring * np.cos(ang),
+                center[1] + r_ring * np.sin(ang),
+                np.full_like(ang, z_top),
+            ]
+        )
         ring_cam = (ring_w - center) @ Rm.T
 
     img = raytrace_cluster(
@@ -656,18 +664,32 @@ def plot_cluster_3d(
         ox = xlim[0] + 0.11 * (xlim[1] - xlim[0])
         oy = ylim[0] + 0.14 * (ylim[1] - ylim[0])
         L = 0.082 * min(xlim[1] - xlim[0], ylim[1] - ylim[0])
-        basis = [(np.array([1.0, 0.0, 0.0]), "#dc2626", "a"),
-                 (np.array([0.0, 1.0, 0.0]), "#16a34a", "b"),
-                 (np.array([0.0, 0.0, 1.0]), "#2563eb", "c")]
+        basis = [
+            (np.array([1.0, 0.0, 0.0]), "#dc2626", "a"),
+            (np.array([0.0, 1.0, 0.0]), "#16a34a", "b"),
+            (np.array([0.0, 0.0, 1.0]), "#2563eb", "c"),
+        ]
         for vec, col, lbl in basis:
             v_cam = vec @ Rm.T
             if np.hypot(v_cam[0], v_cam[1]) < 0.08:
                 continue
             ex, ey = ox + L * v_cam[0], oy + L * v_cam[1]
-            ax.annotate("", xy=(ex, ey), xytext=(ox, oy),
-                        arrowprops=dict(arrowstyle="-|>", color=col, lw=1.4, mutation_scale=8, shrinkA=0, shrinkB=0))
-            ax.text(ox + 1.32 * L * v_cam[0], oy + 1.32 * L * v_cam[1], lbl,
-                    color=col, fontsize=7.5, fontweight="bold", ha="center", va="center")
+            ax.annotate(
+                "",
+                xy=(ex, ey),
+                xytext=(ox, oy),
+                arrowprops=dict(arrowstyle="-|>", color=col, lw=1.4, mutation_scale=8, shrinkA=0, shrinkB=0),
+            )
+            ax.text(
+                ox + 1.32 * L * v_cam[0],
+                oy + 1.32 * L * v_cam[1],
+                lbl,
+                color=col,
+                fontsize=7.5,
+                fontweight="bold",
+                ha="center",
+                va="center",
+            )
 
     if title:
         ax.set_title(title, fontsize=10.5, fontweight="bold", pad=6)
@@ -676,15 +698,50 @@ def plot_cluster_3d(
         handles = []
         for label, role_or_hex in legend_items:
             if role_or_hex == "ghost":
-                handles.append(Line2D([0], [0], marker="o", color="w", label=label,
-                                      markerfacecolor="none", markeredgecolor="#475569", markersize=7.5, markeredgewidth=1.2))
+                handles.append(
+                    Line2D(
+                        [0],
+                        [0],
+                        marker="o",
+                        color="w",
+                        label=label,
+                        markerfacecolor="none",
+                        markeredgecolor="#475569",
+                        markersize=7.5,
+                        markeredgewidth=1.2,
+                    )
+                )
             else:
-                hx = role_or_hex if role_or_hex.startswith("#") else ELEMENT_MATERIALS.get(role_or_hex, ELEMENT_MATERIALS["bulk"])[0]
-                handles.append(Line2D([0], [0], marker="o", color="w", label=label,
-                                      markerfacecolor=hx, markeredgecolor="#1e293b", markeredgewidth=0.5, markersize=8))
-        ax.legend(handles=handles, loc="lower center", ncol=2, frameon=True,
-                  facecolor="white", edgecolor="#e2e8f0", fontsize=7.6,
-                  bbox_to_anchor=(0.5, -0.04), handletextpad=0.45, columnspacing=1.0)
+                hx = (
+                    role_or_hex
+                    if role_or_hex.startswith("#")
+                    else ELEMENT_MATERIALS.get(role_or_hex, ELEMENT_MATERIALS["bulk"])[0]
+                )
+                handles.append(
+                    Line2D(
+                        [0],
+                        [0],
+                        marker="o",
+                        color="w",
+                        label=label,
+                        markerfacecolor=hx,
+                        markeredgecolor="#1e293b",
+                        markeredgewidth=0.5,
+                        markersize=8,
+                    )
+                )
+        ax.legend(
+            handles=handles,
+            loc="lower center",
+            ncol=2,
+            frameon=True,
+            facecolor="white",
+            edgecolor="#e2e8f0",
+            fontsize=7.6,
+            bbox_to_anchor=(0.5, -0.04),
+            handletextpad=0.45,
+            columnspacing=1.0,
+        )
 
     return img
 

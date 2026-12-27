@@ -1,4 +1,5 @@
 """Dense multiple-scattering operator A = I - T G (NumPy reference) and exact pair contractions."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -47,7 +48,9 @@ def t_rows(basis: Basis, t_atoms):
     return out
 
 
-def assemble(basis: Basis, pos, k: complex, t_atoms, chunk: int = 256, pair_vectors=None, damping: str = "complex"):
+def assemble(
+    basis: Basis, pos, k: complex, t_atoms, chunk: int = 256, pair_vectors=None, damping: str = "complex"
+):
     """A = I - T G (dense, complex128). pos (N, 3) Angstrom, k complex."""
     N = len(basis.lmax_atoms)
     n = basis.n
@@ -77,8 +80,17 @@ def _padded(basis: Basis, M):
     return out
 
 
-def contract_pairs(basis: Basis, pos, k: complex, t_atoms, Lam, X, chunk: int = 256, want_k: bool = False,
-                   damping: str = "complex"):
+def contract_pairs(
+    basis: Basis,
+    pos,
+    k: complex,
+    t_atoms,
+    Lam,
+    X,
+    chunk: int = 256,
+    want_k: bool = False,
+    damping: str = "complex",
+):
     """Adjoint contraction of dA with rank-c S = Lam X^T (never materialized)."""
     N = len(basis.lmax_atoms)
     tr = t_rows(basis, t_atoms)
