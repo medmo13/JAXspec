@@ -27,6 +27,10 @@ jobs:
           python-version: "3.12"
       - name: Install JAXspec (CPU)
         run: pip install -e ".[ase,plot,test]"
+      - name: Run Pyright typecheck (basic)
+        run: |
+          pip install "pyright>=1.1"
+          pyright jaxspec
       - name: Run CPU test suite
         env:
           CUDA_VISIBLE_DEVICES: ""

@@ -285,7 +285,7 @@ def raytrace_cluster(
 
     # 1. Soft studio drop shadow onto paper (offset slightly away from upper-left key light)
     if ground_shadow and n_at > 0:
-        shadow_y_base = float(pr[:, 1].min()) - max(radii.max() * 1.45, 0.55)
+        shadow_y_base = float(pr[:, 1].min()) - float(max(float(radii.max()) * 1.45, 0.55))
         span_x = max(x1 - x0, 1.0)
         sx_spread = float(max(radii.max() * 1.85, span_x * 0.055))
         sy_spread = sx_spread * 0.26
@@ -484,13 +484,15 @@ def raytrace_cluster(
             s_hit = _cylinder_hit(gx, gy, a, mid, shaft_r)
             if s_hit is not None:
                 m, zh, nh, _ = s_hit
-                ys_m, xs_m = np.where(m)
+                nz = np.where(m)
+                ys_m, xs_m = nz[0], nz[1]
                 col = _shade_points(nh[:, 0], nh[:, 1], nh[:, 2], rgb_a, rough=0.22, metal=0.25)
                 img[by0 + ys_m, bx0 + xs_m] = col
             c_hit = _cone_hit(gx, gy, mid, b, cone_r)
             if c_hit is not None:
                 m, zh, nh = c_hit
-                ys_m, xs_m = np.where(m)
+                pts = np.argwhere(m)
+                ys_m, xs_m = pts[:, 0], pts[:, 1]
                 col = _shade_points(nh[:, 0], nh[:, 1], nh[:, 2], rgb_a, rough=0.18, metal=0.30)
                 img[by0 + ys_m, bx0 + xs_m] = col
 

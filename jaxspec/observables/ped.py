@@ -78,8 +78,8 @@ class PEDSetup:
     pols: np.ndarray           # (D, E, 3) real polarization vectors
     gamma: float = 0.0         # surface attenuation 1/(2 lambda); 0 disables
     z_top: float = 0.0         # z of the top plane (VAL(1))
-    U: np.ndarray = None       # (N,) MSD in DW factor (Angstrom^2); None disables
-    surface: np.ndarray = None # (N,) bool, atoms in the surface (anisotropic DW)
+    U: np.ndarray | None = None       # (N,) MSD in DW factor (Angstrom^2); None disables
+    surface: np.ndarray | None = None # (N,) bool, atoms in the surface (anisotropic DW)
     rsj: float = 1.2
     initl: int = 2             # 2: both l_i -/+ 1 channels
     rad_convention: str = "phagen"  # "phagen" (R/sin d) or "exact" (raw R, pole-free)

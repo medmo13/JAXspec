@@ -1,4 +1,4 @@
-.PHONY: gpu-lib lint test-cpu test-gpu clean
+.PHONY: gpu-lib lint typecheck test-cpu test-gpu clean
 
 PYTHON ?= python3
 NVCC ?= nvcc
@@ -12,6 +12,9 @@ gpu-lib:
 
 lint:
 	ruff check jaxspec tests
+
+typecheck:
+	pyright jaxspec
 
 test-cpu:
 	CUDA_VISIBLE_DEVICES="" JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 $(PYTHON) -m pytest -q

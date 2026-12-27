@@ -5,6 +5,7 @@ import gzip
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -36,7 +37,7 @@ def read_clu(path):
     return dict(symbols=sym, Z=np.array(Z), pos=np.array(pos, np.float32), proto=np.array(proto))
 
 
-def read_tl(path):
+def read_tl(path) -> dict[str, Any]:
     """tmatrix.tl -> dict(k (complex, conjugated), lmax (per prototype), t (list of complex arrays))."""
     lines = _text(path).splitlines()
     head = lines[0].split()
@@ -60,6 +61,8 @@ def read_tl(path):
             tp.append(np.conj(tf))
             k = np.conj(kf)
         t.append(np.array(tp, np.complex128))
+    if k is None:
+        raise ValueError("no t-matrix entries in " + str(path))
     return dict(k=complex(k), lmax=np.array(lmax), t=t)
 
 

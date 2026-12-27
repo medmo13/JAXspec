@@ -21,7 +21,7 @@ class Basis:
         nbm = nbasis(self.lmax)
         c = gaunt_table(self.lmax, self.lmax, self.Lc)
         l, m = lm_arrays(self.lmax)
-        ia, ib, iL = np.nonzero(c)
+        ia, ib, iL = np.argwhere(c).T
         M = m[ib] - m[ia]
         col = lm_index(iL, M)
         val = 4 * np.pi * 1j * (1j**iL) * c[ia, ib, iL]
@@ -58,8 +58,8 @@ def assemble(basis: Basis, pos, k: complex, t_atoms, chunk: int = 256, pair_vect
     for s in range(0, len(K), chunk):
         k_, j_ = K[s : s + chunk], J[s : s + chunk]
         R = pos[k_] - pos[j_] if pair_vectors is None else pair_vectors(k_, j_)
-        Phi = fields(basis.Lc, R, k.real, k.imag, damping=damping)
-        Gb = (basis.W @ Phi.T).T.reshape(-1, nbm, nbm)
+        Phi = np.asarray(fields(basis.Lc, R, k.real, k.imag, damping=damping))
+        Gb = np.asarray(basis.W @ Phi.T).T.reshape(-1, nbm, nbm)
         for p in range(len(k_)):
             a, b = k_[p], j_[p]
             sa, sb = basis.atom_slice(a), basis.atom_slice(b)

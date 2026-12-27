@@ -17,6 +17,7 @@ e.g. 18.2 GB at n=15,939).
 from __future__ import annotations
 
 import os
+from typing import Any
 
 import jax
 import jax.numpy as jnp
@@ -87,7 +88,7 @@ class JaxPED:
 
     def params(self):
         s = self.s
-        tp = np.zeros((self.N, self.lmax_g + 1), complex)
+        tp = np.zeros((self.N, self.lmax_g + 1), dtype=np.complex128)
         for j in range(self.N):
             tp[j, : len(s.t[j])] = s.t[j]
         p = dict(
@@ -128,7 +129,7 @@ class JaxPED:
         Gc = Gc[:, self.unperm].reshape(-1, self.nbm, self.nbm)
         return Gc[:, : rows.shape[1], : cols.shape[1]] * (-t[rows])[:, :, None]
 
-    def _assemble(self, Phi, t, dtype=complex):
+    def _assemble(self, Phi, t, dtype: Any = complex):
         A = jnp.zeros((self.n, self.n), dtype)
         for sel, rows, cols in self.pair_groups:
             A = A.at[rows[:, :, None], cols[:, None, :]].set(

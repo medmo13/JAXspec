@@ -3,9 +3,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
+from cycler import cycler
 
 PALETTE = {
     "blue_main": "#0F4D92",
@@ -46,7 +46,7 @@ def apply_publication_style(font_size: int = 12, axes_linewidth: float = 1.6):
             "xtick.major.width": axes_linewidth * 0.8,
             "ytick.major.width": axes_linewidth * 0.8,
             "mathtext.fontset": "dejavusans",
-            "axes.prop_cycle": matplotlib.cycler(color=DEFAULT_COLORS),
+            "axes.prop_cycle": cycler(color=DEFAULT_COLORS),
         }
     )
 

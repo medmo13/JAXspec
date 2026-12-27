@@ -92,11 +92,11 @@ class MTCluster:
     pos: np.ndarray            # [N, 3] bohr
     Z: np.ndarray              # [N]
     funcs: list                # AtomicFunctions per atom
-    r_norman: np.ndarray
-    r_mt: np.ndarray
+    r_norman: np.ndarray | None
+    r_mt: np.ndarray | None
     vc_int: float
     rs_int: float
-    outer_center: np.ndarray
+    outer_center: np.ndarray | None
     outer_radius: float
     x13_int: float = 0.0       # interstitial average of (3 rho / 8 pi)^(1/3)
 
@@ -149,10 +149,15 @@ class MTCluster:
             vxc = sigma(rs)
         v = self.coulomb(i, r) + vxalpha(rho, xalpha) + vxc
         if mt_zero == "continuous":
+            assert self.r_mt is not None
             r_mt = np.array([float(self.r_mt[i])], dtype=float)
             rho_mt = self.density(i, r_mt)
             rs_mt = (3.0 / (4.0 * np.pi * rho_mt)) ** (1.0 / 3.0)
-            vxc_mt = vbh_xc(rs_mt) if xc == "vbh" else sigma(rs_mt)
+            if xc == "vbh":
+                vxc_mt = vbh_xc(rs_mt)
+            else:
+                assert sigma is not None
+                vxc_mt = sigma(rs_mt)
             v_mt = self.coulomb(i, r_mt) + vxalpha(rho_mt, xalpha) + vxc_mt
             v = v - float(v_mt[0])
         return v
@@ -233,6 +238,7 @@ def check_mt_step(cl: MTCluster, E: float, xalpha: float = 0.0, xc: str = "hl", 
     if xc == "hl":
         from .xc import SigmaTable
         sig = SigmaTable(E, ef, n=220)
+    assert cl.r_mt is not None
     r_mt = np.array([float(cl.r_mt[atom_idx])], dtype=float)
     v_rmt = float(cl.potential(atom_idx, r_mt, E, sig, xalpha=xalpha, xc=xc, mt_zero="vcon")[0])
     step_ev = (v_rmt - float(vcon)) * ry_ev

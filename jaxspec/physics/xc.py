@@ -70,17 +70,25 @@ def sigma_hl(rs: float, ekin: float, part: str = "hl") -> float:
     if part == "dh":
         return -ef * vedx
     args = (xk, wp2, e)
-    kw = dict(limit=800, epsabs=1e-13, epsrel=1e-11)
     w = lambda q: _wq(q, wp2)
     t2 = [lambda q: 0.5 - e - w(q), lambda q: 0.5 * (xk - q) ** 2 - e - w(q),
           lambda q: 0.5 * (xk - q) ** 2 - e + w(q), lambda q: 0.5 - e + w(q)]
     t3 = [lambda q: 0.5 * (xk + q) ** 2 - e + w(q), lambda q: 0.5 * (xk - q) ** 2 - e + w(q)]
     t1 = [lambda y: 0.5 * (xk + 1 / y) ** 2 - e + w(1 / y), lambda y: 0.5 * (xk - 1 / y) ** 2 - e + w(1 / y)]
     a2, b2 = xk - 1.0, xk + 1.0
-    i2 = quad(_f2, a2, b2, args=args, points=_breakpoints(t2, a2, b2) or None, **kw)[0]
-    i3 = quad(_f3, 1e-300, b2, args=args, points=_breakpoints(t3, 1e-12, b2) or None, **kw)[0]
+    i2 = quad(
+        _f2, a2, b2, args=args, points=_breakpoints(t2, a2, b2) or None,
+        limit=800, epsabs=1e-13, epsrel=1e-11,
+    )[0]
+    i3 = quad(
+        _f3, 1e-300, b2, args=args, points=_breakpoints(t3, 1e-12, b2) or None,
+        limit=800, epsabs=1e-13, epsrel=1e-11,
+    )[0]
     b1 = 1.0 / (xk + 1.0)
-    i1 = quad(_f1, 1e-300, b1, args=args, points=_breakpoints(t1, 1e-12, b1) or None, **kw)[0]
+    i1 = quad(
+        _f1, 1e-300, b1, args=args, points=_breakpoints(t1, 1e-12, b1) or None,
+        limit=800, epsabs=1e-13, epsrel=1e-11,
+    )[0]
     vsex = 0.75 * wp2**2 / xk * i2
     vch = 0.75 * wp2**2 / xk * (i3 + i1)
     return -ef * (vedx + vsex + vch)

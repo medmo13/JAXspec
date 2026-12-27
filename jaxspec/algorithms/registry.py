@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import sys
+from typing import Any
 
 import jax
 import jax.numpy as jnp
@@ -165,6 +166,7 @@ class UnifiedPED:
         self.n_refine = int(n_refine)
         self.is_rtr = self.solver in ("gmres", "gmres_gpu")
         self.last_info: dict | None = None
+        self.backend: Any
 
         if not self.is_rtr:
             self.device = get_cpu_device()
@@ -254,7 +256,7 @@ class UnifiedPED:
     def params(self):
         s = self.setup
         lmax_max = int(np.max(s.lmax))
-        tp = np.zeros((len(s.pos), lmax_max + 1), complex)
+        tp = np.zeros((len(s.pos), lmax_max + 1), dtype=np.complex128)
         for j in range(len(s.pos)):
             tp[j, : len(s.t[j])] = s.t[j]
         p = dict(

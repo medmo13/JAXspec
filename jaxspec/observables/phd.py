@@ -129,6 +129,7 @@ class UnifiedPhD:
     def chi(self, pos, v0: float, imfp_scale: float, u_val: float) -> np.ndarray:
         """Forward modulation ``chi[nE, nD]``."""
         self._compile()
+        assert self._one_fwd is not None
         pj, vj, sj, uj = [jnp.asarray(z, dtype=jnp.float64) for z in (pos, v0, imfp_scale, u_val)]
         out = []
         with jax.default_device(self.model.device):
@@ -145,6 +146,7 @@ class UnifiedPhD:
     def pullback(self, pos, v0: float, imfp_scale: float, u_val: float, cotangent_chi: np.ndarray):
         """Exact reverse-mode pullback ``(g_pos, g_v0, g_imfp_scale, g_u)`` for ``dL/dchi``."""
         self._compile()
+        assert self._one_vjp is not None
         pj, vj, sj, uj = [jnp.asarray(z, dtype=jnp.float64) for z in (pos, v0, imfp_scale, u_val)]
         gp = np.zeros_like(np.asarray(pos, float))
         gv = gs = gu = 0.0
