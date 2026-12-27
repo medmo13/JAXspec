@@ -8,7 +8,7 @@ matching scipy's sph_harm_y.
 from __future__ import annotations
 
 from fractions import Fraction
-from functools import lru_cache
+from functools import cache
 from math import factorial, pi, sqrt
 
 import numpy as np
@@ -56,7 +56,7 @@ def ylm_scalar(l: int, m: int, v):
     return sph_harm_y(l, m, th, ph)
 
 
-@lru_cache(maxsize=None)
+@cache
 def _theta_table(Lmax: int, nx: int):
     """Theta parts Y_l^m(arccos x, 0) (real) on Gauss-Legendre nodes."""
     x, w = np.polynomial.legendre.leggauss(nx)
@@ -64,7 +64,7 @@ def _theta_table(Lmax: int, nx: int):
     return Y.real, x, w
 
 
-@lru_cache(maxsize=None)
+@cache
 def gaunt_table(lmax_row: int, lmax_col: int, Lmax: int | None = None):
     """c[a, b, L] = integral Y_a Y_{L, m_b - m_a} conj(Y_b) dOmega.
 
@@ -94,7 +94,7 @@ def gaunt_table(lmax_row: int, lmax_col: int, Lmax: int | None = None):
     return c
 
 
-@lru_cache(maxsize=None)
+@cache
 def _w3j_exact(j1: int, j2: int, j3: int, m1: int, m2: int, m3: int):
     """Wigner 3j as (sign*S, Q) with value = S * sqrt(Q), exact rationals."""
     if m1 + m2 + m3 != 0 or j3 < abs(j1 - j2) or j3 > j1 + j2:
@@ -127,7 +127,7 @@ def w3j(j1: int, j2: int, j3: int, m1: int, m2: int, m3: int) -> float:
     return float(S) * sqrt(Q) if S != 0 else 0.0
 
 
-@lru_cache(maxsize=None)
+@cache
 def gaunt(l1: int, m1: int, l2: int, m2: int, l3: int, m3: int) -> float:
     """Gaunt integral: int Y_{l1 m1} Y_{l2 m2} Y_{l3 m3} dOmega (real)."""
     if (l1 + l2 + l3) % 2 or m1 + m2 + m3 != 0:
@@ -140,7 +140,7 @@ def gaunt(l1: int, m1: int, l2: int, m2: int, l3: int, m3: int) -> float:
     return float(S0 * S1) * sqrt(float(pref * Q0 * Q1)) / sqrt(4 * pi)
 
 
-@lru_cache(maxsize=None)
+@cache
 def propagator_gaunt_table(lmax: int):
     """Sparse table for G: (rows L, cols L', Lpp, coef) with
     coef = 4 pi i * i^l'' * int Y_L' Y*_L Y*_L'' (m'' = m' - m)."""

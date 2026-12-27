@@ -187,6 +187,7 @@ def test_invalid_input_guards():
 def test_chunked_rtr_forward_and_ad_parity():
     """Chunked RTROperator (with padded tail) matches unchunked forward & reverse-mode AD exactly."""
     import jax.numpy as jnp
+
     from jaxspec.algorithms.rtr_op import RTROperator, pair_list
 
     setup = _stress_setup(rad_conv="exact", li=1, d3=0.05, use_dw=True, complex_rad=False)

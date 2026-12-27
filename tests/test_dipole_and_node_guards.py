@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 from scipy.interpolate import CubicSpline
 
-from jaxspec import PED, JaxPED, PEDModel, PEDSetup, UnifiedPED
+from jaxspec import PED, JaxPED, PEDSetup, UnifiedPED
 from jaxspec.algorithms.registry import get_cpu_device
 from jaxspec.observables.geometry import theta_scan_eps_sets
 from jaxspec.observables.ped import amplitudes_to_intensity

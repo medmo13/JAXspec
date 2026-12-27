@@ -2,12 +2,22 @@
 from __future__ import annotations
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 
-from jaxspec.viz import ELEMENT_MATERIALS, plot_cluster_3d, raytrace_cluster
+from jaxspec.viz import ELEMENT_MATERIALS, apply_publication_style, plot_cluster_3d, raytrace_cluster
+
+
+def test_apply_publication_style():
+    old_rc = matplotlib.rcParams.copy()
+    try:
+        apply_publication_style(font_size=11)
+        assert matplotlib.rcParams["font.size"] == 11
+    finally:
+        matplotlib.rcParams.update(old_rc)
 
 
 def test_raytrace_cluster_outputs_rgb_image():

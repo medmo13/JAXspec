@@ -18,7 +18,6 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.special import spherical_jn, spherical_yn
 
-
 C_RY = 274.071998  # Speed of light in Rydberg atomic units (2 / alpha)
 
 

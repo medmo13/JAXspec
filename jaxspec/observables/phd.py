@@ -98,7 +98,6 @@ class UnifiedPhD:
         if self._one_fwd is not None:
             return
         em_mask = self.em_mask
-        imfp_base = self.imfp_base
         m = self.model
         use_snell = self.th_out_rad is not None and self.ph_out_rad is not None
         th_out, ph_out = self.th_out_rad, self.ph_out_rad

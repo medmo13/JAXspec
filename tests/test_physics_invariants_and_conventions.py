@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation
 
-from jaxspec import JaxPED, PED, PEDSetup, UnifiedPED
+from jaxspec import PED, JaxPED, PEDSetup, UnifiedPED
 from jaxspec.algorithms.registry import get_cpu_device
 from jaxspec.observables.geometry import theta_scan_eps_sets, theta_scan_geometry
 from jaxspec.physics.phases import tl_from_delta
@@ -230,6 +230,7 @@ def test_zero_scatterer_direct_limit_and_kappa_zero_continuity():
 def test_vbh_xc_negativity_and_monotonicity():
     """Static von Barth-Hedin XC potential is strictly negative and monotonically increasing with rs."""
     import pytest
+
     from jaxspec.physics.xc import vbh_xc
 
     rs = np.geomspace(0.05, 10.0, 64)
@@ -273,6 +274,7 @@ def test_movable_cluster_geometry_invariants():
 def test_potential_vbh_ag_delta3_at_56eV():
     """xc='vbh' shifts Ag f-wave phase shift into [60, 80] deg (mod 180) at E_int = 56 eV."""
     from scipy.interpolate import CubicSpline
+
     from jaxspec.physics.phases import phase_shifts
     from jaxspec.physics.potential import BOHR, atomic_functions, build_cluster, interstitial_energy
 
@@ -310,6 +312,7 @@ def test_potential_vbh_ag_delta3_at_56eV():
 def test_mt_zero_continuous_boundary_and_validation():
     """mt_zero='continuous' enforces |V(R_mt)| < 1e-12 and raises ValueError for unknown mt_zero."""
     import pytest
+
     from jaxspec.physics.potential import BOHR, atomic_functions, build_cluster, interstitial_energy
     from jaxspec.physics.xc import SigmaTable
 
@@ -334,6 +337,7 @@ def test_mt_zero_continuous_boundary_and_validation():
 def test_mt_zero_continuous_carbon_hl_matches_vbh_at_342p6eV():
     """With mt_zero='continuous', carbon HL and vBH delta_1 agree to < 1.0 deg at 342.6 eV."""
     from scipy.interpolate import CubicSpline
+
     from jaxspec.physics.phases import phase_shifts
     from jaxspec.physics.potential import BOHR, atomic_functions, build_cluster, interstitial_energy
     from jaxspec.physics.xc import SigmaTable

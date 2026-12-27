@@ -21,7 +21,7 @@ from ..algorithms.dense_op import Basis, apply_dA_atom, assemble, contract_pairs
 from ..algorithms.gmres import solve as gmres_solve
 from ..algorithms.gmres import solve_with_info as gmres_solve_with_info
 from ..algorithms.rtr_op import RTROperator, pair_list
-from ..physics.angular import gaunt, gaunt_table, lm_arrays, lm_index, ylm
+from ..physics.angular import gaunt, gaunt_table, lm_index, ylm
 from ..physics.propagator import ylm_jax
 from ..physics.thermal import dw_factor_jax
 

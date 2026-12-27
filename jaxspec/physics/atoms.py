@@ -143,7 +143,7 @@ def _solve_orbitals(grid: LogGrid, V: np.ndarray, orbs):
     r, h = grid.r, grid.h
     out = {}
     by_l = {}
-    for n, l, f in orbs:
+    for n, l, _f in orbs:
         by_l.setdefault(l, []).append(n)
     for l, ns in by_l.items():
         kmax = max(ns) - l

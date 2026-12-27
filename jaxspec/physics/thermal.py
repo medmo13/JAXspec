@@ -8,7 +8,7 @@ Includes:
 """
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 
 import jax.numpy as jnp
 import numpy as np
@@ -31,7 +31,7 @@ ATOMIC_MASS = {
 }
 
 
-@lru_cache(maxsize=None)
+@cache
 def _thermal_quad_tables(L: int, nq: int):
     mu, w = leggauss(nq)
     P = np.stack([eval_legendre(l, mu) for l in range(L + 1)], 0)

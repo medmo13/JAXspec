@@ -1,4 +1,4 @@
-.PHONY: gpu-lib test-cpu test-gpu clean
+.PHONY: gpu-lib lint test-cpu test-gpu clean
 
 PYTHON ?= python3
 NVCC ?= nvcc
@@ -9,6 +9,9 @@ gpu-lib:
 	$(NVCC) -O2 -std=c++17 -arch=sm_$(GPU_ARCH) -Xcompiler=-fPIC -shared \
 		jaxspec/algorithms/gpu/dmsgpu.cu -o jaxspec/algorithms/gpu/libdmsgpu.so -lcusolver -lcudart
 	@echo "Built jaxspec/algorithms/gpu/libdmsgpu.so for sm_$(GPU_ARCH)"
+
+lint:
+	ruff check jaxspec tests
 
 test-cpu:
 	CUDA_VISIBLE_DEVICES="" JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 $(PYTHON) -m pytest -q

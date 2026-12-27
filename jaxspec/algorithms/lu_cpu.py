@@ -57,7 +57,7 @@ class JaxPED:
         self.valid = jnp.asarray(valid)
         self.n = b.n
         groups = {}
-        for i, (k_, j_) in enumerate(zip(K, J)):
+        for i, (k_, j_) in enumerate(zip(K, J, strict=True)):
             groups.setdefault((int(b.nb[k_]), int(b.nb[j_])), []).append(i)
         self.pair_groups = []
         self._pair_groups_np = []

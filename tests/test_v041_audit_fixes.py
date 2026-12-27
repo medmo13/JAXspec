@@ -44,6 +44,7 @@ def _mini_setup(n_atoms: int = 2, u_arr=None, rad_conv: str = "exact", t_zero_l:
 def test_import_jaxspec_does_not_force_agg():
     import tomllib
     from pathlib import Path
+
     import jaxspec
 
     pyproject_ver = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text())["project"]["version"]

@@ -59,7 +59,6 @@ def _shade_points(
     c_fill = np.array([0.84, 0.90, 1.00], np.float32)
     c_amb = np.array([0.30, 0.32, 0.36], np.float32)
 
-    nd_k = np.clip(nx * l_key[0] + ny * l_key[1] + nz * l_key[2], 0.0, 1.0)
     nd_f = np.clip(nx * l_fill[0] + ny * l_fill[1] + nz * l_fill[2], 0.0, 1.0)
     # Soft wrap diffuse for satin scientific finish
     wrap_k = np.clip((nx * l_key[0] + ny * l_key[1] + nz * l_key[2] + 0.18) / 1.18, 0.0, 1.0)
@@ -128,8 +127,7 @@ def _cylinder_hit(px, py, a, b, rad):
     # Perpendicular basis in XY plane relative to projected axis
     px_len = np.sqrt(d2)
     ex, ey = ab_xy[0] / px_len, ab_xy[1] / px_len
-    # Decompose rel into along-axis-xy (s) and perp-axis-xy (v)
-    s_xy = rel_x * ex + rel_y * ey
+    # Decompose rel perpendicular to projected axis
     v_xy = -rel_x * ey + rel_y * ex
     mask_v = np.abs(v_xy) <= rad
     if not np.any(mask_v):
@@ -320,7 +318,7 @@ def raytrace_cluster(
         ov = Image.fromarray((img * 255.0).astype(np.uint8), mode="RGB").convert("RGBA")
         ring_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         dr = ImageDraw.Draw(ring_layer)
-        poly = [(float(px_), float(py_)) for px_, py_ in zip(pts_x, pts_y)]
+        poly = [(float(px_), float(py_)) for px_, py_ in zip(pts_x, pts_y, strict=True)]
         dr.polygon(poly, fill=(148, 163, 184, 18), outline=(100, 116, 139, 95))
         # Slightly thicken outline for crispness at 2x SSAA
         dr.line(poly + [poly[0]], fill=(100, 116, 139, 105), width=max(1, ssaa))

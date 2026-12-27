@@ -9,6 +9,7 @@ Includes:
 from __future__ import annotations
 
 import math
+from functools import cache
 
 import jax
 import jax.numpy as jnp
@@ -162,10 +163,7 @@ def fields(Lmax: int, R, q: float, kappa: float, grad: bool = False, dk: bool = 
     return out[0] if len(out) == 1 else tuple(out)
 
 
-from functools import lru_cache
-
-
-@lru_cache(maxsize=None)
+@cache
 def _ylm_tables(lmax: int):
     m = np.arange(lmax + 1)
     logk = np.array(

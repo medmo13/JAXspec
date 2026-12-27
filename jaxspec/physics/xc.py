@@ -14,8 +14,8 @@ from __future__ import annotations
 
 import numpy as np
 from scipy.integrate import quad
-from scipy.optimize import brentq
 from scipy.interpolate import CubicSpline
+from scipy.optimize import brentq
 
 A = (4.0 / (9.0 * np.pi)) ** (1.0 / 3.0)
 OT = 1.0 / 3.0

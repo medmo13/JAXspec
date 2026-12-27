@@ -82,7 +82,7 @@ def levenberg_marquardt(fun, p0, y, sig, max_iter: int = 20, tol: float = 1e-7, 
         conv = abs(chi2 - c2) / max(chi2, 1e-300) < tol or float(jnp.max(jnp.abs(dp))) < xtol
         p, r, chi2 = pn, rn, c2
         hist.append((np.asarray(p).tolist(), chi2))
-        log("  it %d  p = %s  chi2 = %.6g" % (it, np.array2string(np.asarray(p), precision=5), chi2))
+        log(f"  it {it}  p = {np.array2string(np.asarray(p), precision=5)}  chi2 = {chi2:.6g}")
         if conv:
             break
     J = jac(p)

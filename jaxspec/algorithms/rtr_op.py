@@ -5,7 +5,7 @@ Cost per pair: O(lmax^3) instead of O(lmax^4).
 """
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 
 import jax
 import jax.numpy as jnp
@@ -27,7 +27,7 @@ def rot_z(t: float) -> np.ndarray:
     return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
 
 
-@lru_cache(maxsize=None)
+@cache
 def w0_matrix(lmax: int) -> np.ndarray:
     """W(R_x(-pi/2)) per l, padded."""
     return wigner_quad(lmax, rot_x(-np.pi / 2))
@@ -37,12 +37,12 @@ def w0_matrix(lmax: int) -> np.ndarray:
 FRAME_Q = rot_z(0.4123) @ rot_x(0.7311) @ rot_z(1.1291)
 
 
-@lru_cache(maxsize=None)
+@cache
 def frame_matrix(lmax: int) -> np.ndarray:
     return wigner_quad(lmax, FRAME_Q)
 
 
-@lru_cache(maxsize=None)
+@cache
 def axial_table(lmax: int) -> np.ndarray:
     """C[m+lmax, l, l', l''] so that A^m_{l l'}(r) = sum_l'' C h_l''(k r)."""
     C = np.zeros((2 * lmax + 1, lmax + 1, lmax + 1, 2 * lmax + 1), complex)
