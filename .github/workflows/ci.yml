@@ -47,3 +47,4 @@ jobs:
           uv run python examples/02_inverse_ad_fit.py
           uv run python examples/03_real_data_blg_demo.py
           uv run python examples/04_v04_features_demo.py
+          uv run python examples/05_acoustic_3dprint_beamformer.py

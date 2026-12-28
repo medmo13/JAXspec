@@ -37,17 +37,21 @@ from .inverse import (
 from .io import from_ase, load_case
 from .observables import (
     PED,
+    AcousticArray,
     PEDModel,
     PEDSetup,
     PhDModel,
     RtrPED,
     UnifiedPhD,
     gaussian_angular_broaden,
+    penetrable_sphere_tmatrix,
+    rigid_sphere_tmatrix,
     snell_refract_jax,
 )
 from .physics.potential import check_mt_step
 
 __all__ = [
+    "AcousticArray",
     "JaxPED",
     "LayerFit",
     "PED",
@@ -79,10 +83,12 @@ __all__ = [
     "multi_start_lbfgs",
     "observables",
     "pair_distance_prior",
+    "penetrable_sphere_tmatrix",
     "physics",
     "poisson_nll",
     "r_factor",
     "require_gpu_device",
+    "rigid_sphere_tmatrix",
     "snell_refract_jax",
     "viz",
 ]

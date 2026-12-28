@@ -87,6 +87,16 @@ New users can step through installation, standalone scattering physics, forward 
 
 ---
 
+## Beyond Photoelectron Diffraction: 3D Acoustic Metamaterials
+
+Because airborne sound waves and free photoelectrons obey the exact same Helmholtz equation $(\nabla^2 + k^2)\psi = 0$, swapping atomic phase shifts for analytical Mie coefficients turns **JAXspec** into a differentiable 3D acoustic beamformer and metamaterial designer (`jaxspec.AcousticArray`). See [`docs/acoustic.md`](https://medmo13.github.io/JAXspec/acoustic/) and [`examples/05_acoustic_3dprint_beamformer.py`](examples/05_acoustic_3dprint_beamformer.py) for a 3D-printable 40 kHz PLA beamformer validated against `acoustotreams` (elastic solid PLA, $\text{rel. } L_2 = 5.0 \times 10^{-4}$).
+
+<p align="center">
+  <img src="docs/assets/acoustic_3dprint_invdesign.png" alt="12-sphere 3D-printed 40 kHz PLA acoustic beamformer inverse design" width="96%"/>
+</p>
+
+---
+
 ## Benchmarks
 
 <p align="center">

@@ -1,6 +1,12 @@
 """Spectroscopy observables (PED/XPD, PhD) and detector/symmetry geometry."""
 
-from . import geometry, ped, phd
+from . import acoustic, geometry, ped, phd
+from .acoustic import (
+    AcousticArray,
+    penetrable_sphere_tmatrix,
+    rigid_sphere_tmatrix,
+    unit_hemisphere_grid,
+)
 from .geometry import (
     average_domains,
     average_emitters,
@@ -23,12 +29,14 @@ from .ped import PED, PEDModel, PEDSetup, RtrPED, amplitudes_to_intensity, final
 from .phd import PhDModel, UnifiedPhD, linear_geometry, poly_projector
 
 __all__ = [
+    "AcousticArray",
     "PED",
     "PEDModel",
     "PEDSetup",
     "PhDModel",
     "RtrPED",
     "UnifiedPhD",
+    "acoustic",
     "amplitudes_to_intensity",
     "average_domains",
     "average_emitters",
@@ -43,9 +51,11 @@ __all__ = [
     "linear_geometry",
     "movable_cluster_geometry",
     "ped",
+    "penetrable_sphere_tmatrix",
     "phd",
     "polarizations",
     "poly_projector",
+    "rigid_sphere_tmatrix",
     "snell_refract_jax",
     "source_weights",
     "subtract_linear_polar_bg_jax",
@@ -53,4 +63,5 @@ __all__ = [
     "sym_c4v_jax",
     "theta_scan_eps_sets",
     "theta_scan_geometry",
+    "unit_hemisphere_grid",
 ]
