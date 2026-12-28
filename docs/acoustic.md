@@ -70,6 +70,16 @@ Independently simulating the optimized coordinates with **elastic solid-PLA boun
 
 *(Note: when fabricating a physical prototype with thin printed support pins and mounting rings, the support structure introduces minor additional scattering not modeled in the floating-sphere simulation.)*
 
+## 1-to-1 Quantum `Cu (10 eV)` ↔ `500 kHz` Water-Tank Acoustic Analog
+
+![Shared 32-site 3D cluster morphing across Quantum Cu 1s PED (10 eV) and 500 kHz water-tank acoustics](assets/cu10_vs_acoustic_dipole_fsw.gif)
+
+Because rigid PLA spheres in air are purely repulsive ($s$-wave dominated), mimicking an attractive quantum atomic potential well ($p/d$-wave scattering) uses **penetrable soft spheres in water** (`penetrable_sphere_tmatrix`, `c_s = 1410 m/s`, `rho_s = 613 kg/m^3`, `ka = 2.63`). Keeping the dimensionless product $k\mathbf{R}$ identical (`5 Å` in `Cu` ↔ `3.8 mm` in `500 kHz` water), one single 32-scatterer 3D cluster draws the same **Frown → Smile → Wink** across all 20 morph frames in both `Cu 1s` photoemission (`10 eV`, $\theta_{\mathrm{light}} = 75^\circ$, $\lambda_{\mathrm{IMFP}} = 20\text{ \AA}$) and the attenuated `500 kHz` water tank (`r = +0.9961` to `+0.9969`, `max rel. L2 = 4.83%`). Run the standalone demo with:
+
+```bash
+python examples/06_quantum_acoustic_analog.py
+```
+
 ## API Summary
 
 - `rigid_sphere_tmatrix(ka, lmax)` — Neumann hard-sphere Mie $t_\ell$ in JAXspec MST convention ($\operatorname{Im} t_\ell = |t_\ell|^2$).

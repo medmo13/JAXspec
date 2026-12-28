@@ -95,6 +95,14 @@ Because airborne sound waves and free photoelectrons obey the exact same Helmhol
   <img src="docs/assets/acoustic_3dprint_invdesign.png" alt="12-sphere 3D-printed 40 kHz PLA acoustic beamformer inverse design" width="96%"/>
 </p>
 
+### 1-to-1 Quantum `Cu (10 eV)` ↔ `500 kHz` Water-Tank Acoustic Analog
+
+Matching both the dimensionless product $k\mathbf{R}$ and the single-site partial-wave scattering coefficients $t_\ell$ (via `penetrable_sphere_tmatrix`) maps a 32-scatterer `Cu 1s` cluster (`10 eV`, $\theta_{\mathrm{light}} = 75^\circ$, $\lambda_{\mathrm{IMFP}} = 20\text{ \AA}$) directly onto a scaled `500 kHz` water-tank acoustic array (`r = +0.996–+0.997` across all 20 morph frames, `rel. L2 = 4.1–4.8%`; runnable walkthrough in [`examples/06_quantum_acoustic_analog.py`](examples/06_quantum_acoustic_analog.py)).
+
+<p align="center">
+  <img src="docs/assets/cu10_vs_acoustic_dipole_fsw.gif" alt="Shared 32-site 3D cluster morphing across Quantum Cu 1s PED (10 eV) and 500 kHz water-tank acoustics" width="96%"/>
+</p>
+
 ---
 
 ## Benchmarks
